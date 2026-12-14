@@ -1258,6 +1258,8 @@ function export135dTableToExcel() {
 
 function cleanup135dPrintMode() {
     document.body.classList.remove('printing-135d-table');
+    var sheet = document.getElementById('print-135d-dedicated-sheet');
+    if (sheet) sheet.remove();
     window.removeEventListener('afterprint', cleanup135dPrintMode);
 }
 
@@ -1268,13 +1270,37 @@ function print135dTableA4() {
         return;
     }
 
-    apply135dPrintHeaderContent(rows.length);
+    cleanup135dPrintMode();
+
+    var info = get135dAppliedFiltersSummary();
+    var tableEl = document.getElementById('table-135d-register');
+    if (!tableEl) return;
+
+    var sheet = document.createElement('div');
+    sheet.id = 'print-135d-dedicated-sheet';
+    sheet.innerHTML = `
+        <div class="p135-header">
+            <div style="text-align:center; font-weight:800; font-size:16px; color:#000;">
+                ${info.mainTitle} - ${info.sejaLine}
+            </div>
+            <div style="text-align:center; font-weight:700; font-size:12.5px; margin-top:3px; color:#000;">
+                ${info.periodLine} &nbsp;|&nbsp; ${info.typeLine}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11.5px; font-weight:600; margin-top:4px; color:#000;">
+                <span>${info.filterLine}</span>
+                <span>કુલ નોંધ: ${toGujaratiDigits(rows.length)}</span>
+            </div>
+        </div>
+        ${tableEl.outerHTML}
+    `;
+
+    document.body.appendChild(sheet);
     document.body.classList.add('printing-135d-table');
     window.addEventListener('afterprint', cleanup135dPrintMode);
 
     setTimeout(function() {
         window.print();
-        setTimeout(cleanup135dPrintMode, 800);
+        setTimeout(cleanup135dPrintMode, 1000);
     }, 150);
 }
 

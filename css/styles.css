@@ -1087,6 +1087,10 @@ body {
 .table-135d-grid tbody tr:nth-child(even) { background: #f8fafc; }
 
 /* ================= SINGLE CLEAN @media print BLOCK ================= */
+#print-135d-dedicated-sheet {
+    display: none;
+}
+
 @media print {
     @page {
         size: A4 portrait;
@@ -1110,8 +1114,9 @@ body {
         min-height: auto !important;
     }
 
-    /* Pedhinamu A4 Print Mode */
-    body:not(.printing-135d-table) .container {
+    /* ૧. પેઢીનામું A4 Print Mode (જ્યારે 135D ટેબલ પ્રિન્ટ ન થતું હોય) */
+    body:not(.printing-135d-table) .container,
+    body:not(.printing-135d-table) #print-135d-dedicated-sheet {
         display: none !important;
     }
 
@@ -1164,56 +1169,46 @@ body {
         print-color-adjust: exact !important;
     }
 
-    /* 135-D Table A4 Print Mode */
-    body.printing-135d-table #pedhinamu-page,
-    body.printing-135d-table .view-header-row,
-    body.printing-135d-table .desk-sticky-controls,
-    body.printing-135d-table #notice-list-container,
-    body.printing-135d-table #notice-table-view-container > div:first-child {
+    /* ૨. 135-D Table A4 Print Mode (Dedicated Sheet) */
+    body.printing-135d-table > *:not(#print-135d-dedicated-sheet) {
         display: none !important;
     }
 
-    body.printing-135d-table .container {
-        display: block !important;
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    body.printing-135d-table #view-135d-desk,
-    body.printing-135d-table #notice-table-view-container,
-    body.printing-135d-table #135d-table-print-area {
+    body.printing-135d-table #print-135d-dedicated-sheet {
         display: block !important;
         width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-
-    body.printing-135d-table #135d-table-print-header {
-        display: block !important;
-        visibility: visible !important;
-        margin-bottom: 10px !important;
-        padding-bottom: 6px !important;
-        border-bottom: 1.5px solid #000000 !important;
+        background: #ffffff !important;
         color: #000000 !important;
     }
 
-    body.printing-135d-table .table-135d-scroll-wrap {
-        overflow: visible !important;
-        border: none !important;
+    #print-135d-dedicated-sheet .p135-header {
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        color: #000000;
     }
 
-    body.printing-135d-table .table-135d-grid {
-        min-width: 100% !important;
+    #print-135d-dedicated-sheet table {
+        width: 100% !important;
+        border-collapse: collapse !important;
         font-size: 10.5px !important;
     }
 
-    body.printing-135d-table .table-135d-grid th,
-    body.printing-135d-table .table-135d-grid td {
+    #print-135d-dedicated-sheet th,
+    #print-135d-dedicated-sheet td {
         border: 1px solid #000000 !important;
         padding: 4px 5px !important;
         color: #000000 !important;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    #print-135d-dedicated-sheet th {
+        background: #f1f5f9 !important;
+        font-weight: 800 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 }
