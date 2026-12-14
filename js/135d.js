@@ -1073,10 +1073,22 @@ function get135dStatusLabelText(item, today) {
     return 'બજાવણી બાકી';
 }
 
+function notifyUserMsg(msg, type) {
+    if (typeof showToast === 'function') {
+        showToast(msg, type || 'info');
+    } else {
+        alert(msg);
+    }
+}
+
 function render135dTableView() {
-    populate135dMonthDropdown();
     var tbody = document.getElementById('table-135d-tbody');
     if (!tbody) return;
+
+    var sel = document.getElementById('table-135d-month');
+    if (sel && sel.options.length <= 1 && noticesData.length > 0) {
+        populate135dMonthDropdown();
+    }
 
     var rows = getFiltered135dTableRows();
     safeSetText('table-135d-count-badge', 'કુલ નોંધ: ' + toGujaratiDigits(rows.length));
@@ -1307,7 +1319,7 @@ function print135dTableA4() {
 async function export135dTableToPDF() {
     var rows = getFiltered135dTableRows();
     if (rows.length === 0) {
-        alert("PDF કરવા માટે કોઈ નોંધ ઉપલબ્ધ નથી.");
+        notifyUserMsg("PDF કરવા માટે કોઈ નોંધ ઉપલબ્ધ નથી.", "warning");
         return;
     }
 
@@ -1320,44 +1332,55 @@ async function export135dTableToPDF() {
     showToast("PDF તૈયાર થઈ રહી છે...", "info");
 
     var tempHost = null;
+    var colWidths = ['5%', '10%', '8%', '9%', '15%', '22%', '9%', '8%', '7%', '7%'];
 
     try {
         var info = get135dAppliedFiltersSummary();
 
         tempHost = document.createElement('div');
         tempHost.id = 'pdf-135d-offscreen-host';
-        tempHost.style.position = 'fixed';
-        tempHost.style.left = '-10000px';
-        tempHost.style.top = '0';
-        tempHost.style.width = '794px';
-        tempHost.style.background = '#ffffff';
-        tempHost.style.color = '#000000';
-        tempHost.style.padding = '12px';
-        tempHost.style.boxSizing = 'border-box';
-        tempHost.style.zIndex = '-1';
-        tempHost.style.overflow = 'visible';
+        tempHost.style.cssText = [
+            'position:fixed',
+            'left:-10000px',
+            'top:0',
+            'width:794px',
+            'background:#ffffff',
+            'color:#000000',
+            'padding:12px',
+            'box-sizing:border-box',
+            'z-index:-1',
+            'overflow:visible'
+        ].join(';');
 
         var clonedTable = tableEl.cloneNode(true);
         clonedTable.removeAttribute('id');
-        clonedTable.style.width = '100%';
-        clonedTable.style.minWidth = '0';
-        clonedTable.style.tableLayout = 'fixed';
-        clonedTable.style.borderCollapse = 'collapse';
-        clonedTable.style.fontSize = '9.5px';
-        clonedTable.style.wordBreak = 'break-word';
-        clonedTable.style.overflowWrap = 'break-word';
+        clonedTable.style.cssText = [
+            'width:100%',
+            'min-width:0',
+            'table-layout:fixed',
+            'border-collapse:collapse',
+            'font-size:9px',
+            'line-height:1.35',
+            'word-break:break-word',
+            'overflow-wrap:anywhere'
+        ].join(';');
 
-        clonedTable.querySelectorAll('th, td').forEach(function(cell) {
-            cell.style.border = '1px solid #000000';
-            cell.style.padding = '4px 4px';
-            cell.style.color = '#000000';
-            cell.style.whiteSpace = 'normal';
-            cell.style.verticalAlign = 'middle';
-        });
-
-        clonedTable.querySelectorAll('thead th').forEach(function(th) {
-            th.style.background = '#eff6ff';
-            th.style.fontWeight = '800';
+        clonedTable.querySelectorAll('tr').forEach(function(tr) {
+            var cells = tr.children;
+            for (var c = 0; c < cells.length; c++) {
+                var cell = cells[c];
+                cell.style.border = '1px solid #000000';
+                cell.style.padding = '4px 3px';
+                cell.style.color = '#000000';
+                cell.style.whiteSpace = 'normal';
+                cell.style.verticalAlign = 'middle';
+                if (colWidths[c]) cell.style.width = colWidths[c];
+                if (tr.parentElement && tr.parentElement.tagName === 'THEAD') {
+                    cell.style.background = '#eff6ff';
+                    cell.style.fontWeight = '800';
+                    cell.style.textAlign = 'center';
+                }
+            }
         });
 
         tempHost.innerHTML = `
@@ -1405,7 +1428,6 @@ async function export135dTableToPDF() {
         var pxPerMm = canvas.width / usableWidth;
         var maxPageCanvasHeightPx = Math.floor(usableHeight * pxPerMm);
 
-        // Canvas coordinates માં દરેક row ની top/bottom boundaries મેળવો
         var boundsSet = new Set([0, canvas.height]);
         trList.forEach(function(tr) {
             var r = tr.getBoundingClientRect();
