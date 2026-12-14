@@ -222,9 +222,14 @@
 
         <!-- VIEW 3: PEDHINAMU LIST -->
         <div id="view-pedhinamu-list" class="app-view">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
                 <div class="section-title" style="margin:0; border:none;"><i class="bi bi-folder-fill"></i> પેઢીનામું દફતર</div>
-                <button class="btn-new" onclick="openPedhinamuModal()"><i class="bi bi-plus-lg"></i> નવું બનાવો</button>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button type="button" class="btn btn-secondary" id="btn-toggle-pedhinamu-view" onclick="togglePedhinamuViewMode()" style="padding:8px 12px; font-size:12px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:20px; font-weight:700;">
+                        <i class="bi bi-table"></i> ટેબલ વ્યૂ
+                    </button>
+                    <button class="btn-new" onclick="openPedhinamuModal()"><i class="bi bi-plus-lg"></i> નવું બનાવો</button>
+                </div>
             </div>
 
             <div class="search-box" style="margin-bottom: 15px;">
@@ -236,6 +241,74 @@
             <div id="pedhinamu-history-container">
                 <div class="skeleton-card"><div class="skeleton-line" style="width:40%;height:16px;"></div><div class="skeleton-line" style="width:70%;"></div></div>
                 <div class="skeleton-card"><div class="skeleton-line" style="width:40%;height:16px;"></div><div class="skeleton-line" style="width:70%;"></div></div>
+            </div>
+            <!-- પેઢીનામા ટેબલ વ્યૂ & એક્સપોર્ટ કન્ટેનર -->
+            <div id="pedhinamu-table-view-container" style="display:none; margin-top:10px;">
+                <div style="background:#ffffff; border:1px solid var(--border-color); border-radius:14px; padding:12px; box-shadow:var(--shadow-sm); margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <span style="font-size:13px; font-weight:800; color:var(--primary-deep);">
+                            <i class="bi bi-calendar-range"></i> સમયગાળો (મહિનો / તારીખ રેન્જ)
+                        </span>
+                        <span id="table-pedhinamu-count-badge" style="font-size:11.5px; font-weight:700; background:#eff6ff; color:#1d4ed8; padding:3px 10px; border-radius:12px;">
+                            કુલ પેઢીનામા: ૦
+                        </span>
+                    </div>
+
+                    <div class="form-grid-3" style="gap:10px; margin-bottom:10px;">
+                        <div class="form-group">
+                            <label class="form-label" style="font-size:11.5px;">મહિના પ્રમાણે પસંદ કરો:</label>
+                            <select class="form-control" id="table-pedhinamu-month" onchange="onTablePedhinamuMonthChange(this.value)" style="padding:8px 10px; font-size:12.5px;">
+                                <option value="all">બધા મહિના</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" style="font-size:11.5px;">શરૂઆતની તારીખ (From):</label>
+                            <input type="date" class="form-control" id="table-pedhinamu-from" onchange="renderPedhinamuTableView()" style="padding:8px 10px; font-size:12.5px;">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" style="font-size:11.5px;">અંતિમ તારીખ (To):</label>
+                            <input type="date" class="form-control" id="table-pedhinamu-to" onchange="renderPedhinamuTableView()" style="padding:8px 10px; font-size:12.5px;">
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px dashed #e2e8f0;">
+                        <button type="button" class="btn btn-secondary" onclick="resetPedhinamuTableDateFilters()" style="padding:6px 10px; font-size:11.5px;">
+                            <i class="bi bi-arrow-counterclockwise"></i> તારીખ રીસેટ
+                        </button>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-success" onclick="exportPedhinamuTableToExcel()" style="padding:7px 12px; font-size:12px; background:#059669;">
+                                <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="exportPedhinamuTableToPDF()" style="padding:7px 12px; font-size:12px; background:#dc2626;">
+                                <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="printPedhinamuTableA4()" style="padding:7px 12px; font-size:12px;">
+                                <i class="bi bi-printer-fill"></i> A4 પ્રિન્ટ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pedhinamu-table-print-area" class="table-135d-a4-sheet">
+                    <div id="pedhinamu-table-print-header" style="display:none; margin-bottom:10px; border-bottom:1.5px solid #000; padding-bottom:6px;"></div>
+                    <div class="table-135d-scroll-wrap">
+                        <table id="table-pedhinamu-register" class="table-135d-grid">
+                            <thead>
+                                <tr>
+                                    <th style="width:42px;">અ.નં.</th>
+                                    <th>ઇશ્યૂ તા.</th>
+                                    <th>ગામ</th>
+                                    <th>મુખ્ય વ્યક્તિ / ગુજરનાર</th>
+                                    <th>અરજદાર (સંબંધ)</th>
+                                    <th>હેતુ</th>
+                                    <th>વારસદાર / પંચ</th>
+                                    <th>જાવક નં.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-pedhinamu-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div> <!-- END VIEW 3: PEDHINAMU LIST -->
 

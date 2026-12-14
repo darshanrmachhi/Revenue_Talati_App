@@ -1130,6 +1130,9 @@ body {
         font-size: 14px !important;
         line-height: 1.6 !important;
     }
+    #print-pedhinamu-dedicated-sheet {
+    display: none;
+}
 
     .page-break {
         break-before: page !important;
@@ -1206,6 +1209,54 @@ body {
     }
 
     #print-135d-dedicated-sheet th {
+        background: #f1f5f9 !important;
+        font-weight: 800 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+
+    
+    body:not(.printing-135d-table):not(.printing-pedhinamu-table) #print-pedhinamu-dedicated-sheet {
+        display: none !important;
+    }
+
+    body.printing-pedhinamu-table > *:not(#print-pedhinamu-dedicated-sheet) {
+        display: none !important;
+    }
+
+    body.printing-pedhinamu-table #print-pedhinamu-dedicated-sheet {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    #print-pedhinamu-dedicated-sheet .p135-header {
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        color: #000000;
+    }
+
+    #print-pedhinamu-dedicated-sheet table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 10.5px !important;
+    }
+
+    #print-pedhinamu-dedicated-sheet th,
+    #print-pedhinamu-dedicated-sheet td {
+        border: 1px solid #000000 !important;
+        padding: 4px 5px !important;
+        color: #000000 !important;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    #print-pedhinamu-dedicated-sheet th {
         background: #f1f5f9 !important;
         font-weight: 800 !important;
         -webkit-print-color-adjust: exact !important;
