@@ -1380,9 +1380,11 @@ body {
     body.printing-135d-table .desk-sticky-controls,
     body.printing-135d-table #notice-list-container,
     body.printing-135d-table #notice-table-view-container > div:first-child,
+    body.printing-135d-table #pedhinamu-page,
     body.printing-135d-table #toast {
         display: none !important;
     }
+}
 
     body.printing-135d-table .container {
         max-width: 100% !important;
