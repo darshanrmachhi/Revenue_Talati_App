@@ -1311,95 +1311,168 @@ async function export135dTableToPDF() {
         return;
     }
 
-    var sheetEl = document.getElementById('135d-table-print-area');
-    var headerEl = document.getElementById('135d-table-print-header');
-    var scrollWrap = sheetEl ? sheetEl.querySelector('.table-135d-scroll-wrap') : null;
     var tableEl = document.getElementById('table-135d-register');
-
-    if (!sheetEl || !tableEl || typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+    if (!tableEl || typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
         print135dTableA4();
         return;
     }
 
     showToast("PDF તૈયાર થઈ રહી છે...", "info");
 
-    var prevStyles = {
-        headerDisplay: headerEl ? headerEl.style.display : '',
-        overflowX: scrollWrap ? scrollWrap.style.overflowX : '',
-        minWidth: tableEl.style.minWidth,
-        width: tableEl.style.width,
-        tableLayout: tableEl.style.tableLayout,
-        wordBreak: tableEl.style.wordBreak,
-        fontSize: tableEl.style.fontSize
-    };
+    var tempHost = null;
 
     try {
-        apply135dPrintHeaderContent(rows.length);
-        if (headerEl) headerEl.style.display = 'block';
-        if (scrollWrap) scrollWrap.style.overflowX = 'visible';
+        var info = get135dAppliedFiltersSummary();
 
-        tableEl.style.minWidth = '0';
-        tableEl.style.width = '100%';
-        tableEl.style.tableLayout = 'fixed';
-        tableEl.style.wordBreak = 'break-word';
-        tableEl.style.fontSize = '9.5px';
+        // ૧. મોબાઈલ viewport થી સ્વતંત્ર, પૂર્ણ A4 પહોળાઈનું સ્વચ્છ કન્ટેનર બનાવો
+        tempHost = document.createElement('div');
+        tempHost.id = 'pdf-135d-offscreen-host';
+        tempHost.style.position = 'fixed';
+        tempHost.style.left = '-10000px';
+        tempHost.style.top = '0';
+        tempHost.style.width = '794px';
+        tempHost.style.background = '#ffffff';
+        tempHost.style.color = '#000000';
+        tempHost.style.padding = '16px';
+        tempHost.style.boxSizing = 'border-box';
+        tempHost.style.zIndex = '-1';
+        tempHost.style.overflow = 'visible';
 
-        var canvas = await html2canvas(sheetEl, {
-            scale: 2,
+        var clonedTable = tableEl.cloneNode(true);
+        clonedTable.removeAttribute('id');
+        clonedTable.style.width = '100%';
+        clonedTable.style.minWidth = '0';
+        clonedTable.style.tableLayout = 'fixed';
+        clonedTable.style.borderCollapse = 'collapse';
+        clonedTable.style.fontSize = '9.5px';
+        clonedTable.style.wordBreak = 'break-word';
+        clonedTable.style.overflowWrap = 'break-word';
+
+        clonedTable.querySelectorAll('th, td').forEach(function(cell) {
+            cell.style.border = '1px solid #000000';
+            cell.style.padding = '4px 4px';
+            cell.style.color = '#000000';
+            cell.style.whiteSpace = 'normal';
+            cell.style.verticalAlign = 'middle';
+        });
+
+        clonedTable.querySelectorAll('thead th').forEach(function(th) {
+            th.style.background = '#eff6ff';
+            th.style.fontWeight = '800';
+        });
+
+        tempHost.innerHTML = `
+            <div class="pdf-135d-top-meta" style="border-bottom:1.5px solid #000000; padding-bottom:6px; margin-bottom:10px;">
+                <div style="text-align:center; font-weight:800; font-size:15.5px; color:#000000;">
+                    ${info.mainTitle} - ${info.sejaLine}
+                </div>
+                <div style="text-align:center; font-weight:700; font-size:12px; margin-top:3px; color:#000000;">
+                    ${info.periodLine} &nbsp;|&nbsp; ${info.typeLine}
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; font-weight:600; margin-top:4px; color:#000000;">
+                    <span>${info.filterLine}</span>
+                    <span>કુલ નોંધ: ${toGujaratiDigits(rows.length)}</span>
+                </div>
+            </div>
+        `;
+        tempHost.appendChild(clonedTable);
+        document.body.appendChild(tempHost);
+
+        // Fonts તૈયાર થાય તેની રાહ જુઓ
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
+        // ૨. દરેક row ની top/bottom boundary નોંધીને page breaks સાચા રાખો
+        var hostRect = tempHost.getBoundingClientRect();
+        var rowBoundaries = [0, tempHost.scrollHeight];
+        var trList = clonedTable.querySelectorAll('tr');
+        var breakPointsSet = new Set([0, tempHost.scrollHeight]);
+
+        trList.forEach(function(tr) {
+            var r = tr.getBoundingClientRect();
+            var topY = Math.max(0, Math.round(r.top - hostRect.top));
+            var botY = Math.max(topY, Math.round(r.bottom - hostRect.top));
+            breakPointsSet.add(topY);
+            breakPointsSet.add(botY);
+        });
+
+        var sortedBounds = Array.from(breakPointsSet).sort(function(a, b) { return a - b; });
+        rowBoundaries = sortedBounds;
+
+        var scale = 2;
+        var canvas = await html2canvas(tempHost, {
+            scale: scale,
             useCORS: true,
-            backgroundColor: '#ffffff'
+            backgroundColor: '#ffffff',
+            width: tempHost.scrollWidth,
+            height: tempHost.scrollHeight,
+            windowWidth: tempHost.scrollWidth,
+            windowHeight: tempHost.scrollHeight
         });
 
         var jsPDF = window.jspdf.jsPDF;
         var pdf = new jsPDF('p', 'mm', 'a4');
-
         var pageWidth = pdf.internal.pageSize.getWidth();
         var pageHeight = pdf.internal.pageSize.getHeight();
-        var margin = 10;
+        var margin = 8;
         var usableWidth = pageWidth - (margin * 2);
         var usableHeight = pageHeight - (margin * 2);
-        var imgHeight = (canvas.height * usableWidth) / canvas.width;
+        var pxPerMm = canvas.width / usableWidth;
+        var maxSliceHeightCssPx = usableHeight / (pxPerMm / scale);
 
-        if (imgHeight <= usableHeight) {
-            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, imgHeight);
-        } else {
-            var pxPerMm = canvas.width / usableWidth;
-            var sliceHeightPx = Math.floor(usableHeight * pxPerMm);
-            var yOffsetPx = 0;
-            var isFirstPage = true;
+        // ૩. Row boundary મુજબ page split કરો જેથી કોઈ row વચ્ચેથી ન કપાય
+        var pageSlices = [];
+        var currentStart = 0;
 
-            while (yOffsetPx < canvas.height) {
-                var currentSlicePx = Math.min(sliceHeightPx, canvas.height - yOffsetPx);
-                var pageCanvas = document.createElement('canvas');
-                pageCanvas.width = canvas.width;
-                pageCanvas.height = currentSlicePx;
-
-                var ctx = pageCanvas.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-                ctx.drawImage(canvas, 0, yOffsetPx, canvas.width, currentSlicePx, 0, 0, canvas.width, currentSlicePx);
-
-                var sliceHeightMm = currentSlicePx / pxPerMm;
-                if (!isFirstPage) pdf.addPage();
-                pdf.addImage(pageCanvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, sliceHeightMm);
-
-                yOffsetPx += currentSlicePx;
-                isFirstPage = false;
+        for (var i = 1; i < rowBoundaries.length; i++) {
+            var candidateEnd = rowBoundaries[i];
+            if (candidateEnd - currentStart > maxSliceHeightCssPx) {
+                var prevBound = rowBoundaries[i - 1];
+                if (prevBound > currentStart) {
+                    pageSlices.push([currentStart, prevBound]);
+                    currentStart = prevBound;
+                } else {
+                    pageSlices.push([currentStart, candidateEnd]);
+                    currentStart = candidateEnd;
+                }
             }
         }
+        if (currentStart < tempHost.scrollHeight) {
+            pageSlices.push([currentStart, tempHost.scrollHeight]);
+        }
+
+        pageSlices.forEach(function(sliceRange, idx) {
+            var yStartCanvas = Math.max(0, Math.floor(sliceRange[0] * scale));
+            var yEndCanvas = Math.min(canvas.height, Math.ceil(sliceRange[1] * scale));
+            var sliceHeightCanvas = Math.max(1, yEndCanvas - yStartCanvas);
+
+            var pageCanvas = document.createElement('canvas');
+            pageCanvas.width = canvas.width;
+            pageCanvas.height = sliceHeightCanvas;
+
+            var ctx = pageCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+            ctx.drawImage(
+                canvas,
+                0, yStartCanvas, canvas.width, sliceHeightCanvas,
+                0, 0, canvas.width, sliceHeightCanvas
+            );
+
+            var sliceHeightMm = sliceHeightCanvas / pxPerMm;
+            if (idx > 0) pdf.addPage();
+            pdf.addImage(pageCanvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, sliceHeightMm);
+        });
 
         pdf.save('135D_Register_' + new Date().toISOString().slice(0, 10) + '.pdf');
         showToast("PDF ફાઈલ ડાઉનલોડ થઈ ગઈ!");
     } catch (err) {
-        console.warn("Direct PDF fallback to print:", err);
+        console.warn("Direct PDF error, fallback to print:", err);
         print135dTableA4();
     } finally {
-        if (headerEl) headerEl.style.display = prevStyles.headerDisplay;
-        if (scrollWrap) scrollWrap.style.overflowX = prevStyles.overflowX;
-        tableEl.style.minWidth = prevStyles.minWidth;
-        tableEl.style.width = prevStyles.width;
-        tableEl.style.tableLayout = prevStyles.tableLayout;
-        tableEl.style.wordBreak = prevStyles.wordBreak;
-        tableEl.style.fontSize = prevStyles.fontSize;
+        if (tempHost && tempHost.parentNode) {
+            tempHost.parentNode.removeChild(tempHost);
+        }
     }
 }
