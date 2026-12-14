@@ -1122,7 +1122,7 @@ function get135dAppliedFiltersSummary() {
         ? activeSeja.sejaName + ' સેજો'
         : 'લુણાવાડા';
 
-    var periodText = 'સમગ્ર સમયગાળો';
+    var periodText = 'બધા સમયગાળાની';
     if (mVal && mVal !== 'all') {
         periodText = getGujaratiMonthYearLabel(mVal);
         if (fVal || tVal) {
@@ -1145,9 +1145,11 @@ function get135dAppliedFiltersSummary() {
     var statusText = tabMap[currentNoticeTab] || 'બધી સ્થિતિ';
 
     return {
-        mainTitle: '135D Register - ' + sejaName,
-        line1: 'સેજો: ' + sejaName + '  |  સમયગાળો: ' + periodText,
-        line2: 'નોટીસ પ્રકાર: ' + typeText + '  |  ગામ: ' + villageText + '  |  સ્થિતિ: ' + statusText + (searchVal ? '  |  શોધ: ' + searchVal : '')
+        mainTitle: '135D Register',
+        sejaLine: 'સેજો: ' + sejaName,
+        periodLine: 'સમયગાળો: ' + periodText,
+        typeLine: 'નોટીસ પ્રકાર: ' + typeText,
+        filterLine: 'ગામ: ' + villageText + ' | સ્થિતિ: ' + statusText + (searchVal ? ' | શોધ: ' + searchVal : '')
     };
 }
 
@@ -1157,14 +1159,14 @@ function apply135dPrintHeaderContent(totalCount) {
     if (!headerEl) return;
 
     headerEl.innerHTML = `
-        <div style="text-align:center; font-weight:800; font-size:15.5px; color:#000;">
-            ${info.mainTitle}
+        <div style="text-align:center; font-weight:800; font-size:16px; color:#000;">
+            ${info.mainTitle} - ${info.sejaLine}
         </div>
-        <div style="text-align:center; font-weight:700; font-size:12px; margin-top:3px; color:#000;">
-            ${info.line1}
+        <div style="text-align:center; font-weight:700; font-size:12.5px; margin-top:3px; color:#000;">
+            ${info.periodLine} &nbsp;|&nbsp; ${info.typeLine}
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11px; font-weight:600; margin-top:4px; color:#000;">
-            <span>${info.line2}</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:11.5px; font-weight:600; margin-top:4px; color:#000;">
+            <span>${info.filterLine}</span>
             <span>કુલ નોંધ: ${toGujaratiDigits(totalCount)}</span>
         </div>
     `;
@@ -1210,11 +1212,17 @@ function export135dTableToExcel() {
         <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
         <head><meta charset="UTF-8"></head>
         <body>
-            <div style="font-weight:bold; font-size:15px;">${escapeHtml(info.mainTitle)}</div>
-            <div style="font-weight:bold; font-size:12px;">${escapeHtml(info.line1)}</div>
-            <div style="font-size:11px; margin-bottom:8px;">${escapeHtml(info.line2)} | Total: ${rows.length}</div>
             <table border="1">
                 <thead>
+                    <tr>
+                        <th colspan="12" style="font-size:15px; font-weight:bold; text-align:center;">${escapeHtml(info.mainTitle)} - ${escapeHtml(info.sejaLine)}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="12" style="font-size:12px; font-weight:bold; text-align:center;">${escapeHtml(info.periodLine)} | ${escapeHtml(info.typeLine)}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="12" style="font-size:11px; text-align:left;">${escapeHtml(info.filterLine)} | કુલ નોંધ: ${rows.length}</th>
+                    </tr>
                     <tr>
                         <th>Sr. No.</th>
                         <th>Village</th>

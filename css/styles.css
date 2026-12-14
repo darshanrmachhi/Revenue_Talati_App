@@ -10,7 +10,7 @@
     --text-main: #0f172a;
     --text-muted: #64748b;
     --border-color: #e2e8f0;
-    
+
     /* Vibrant Status Accents */
     --status-red: #ef4444;
     --status-red-bg: #fef2f2;
@@ -30,75 +30,75 @@
     --radius-xl: 20px;
 }
 
-* { 
-    margin: 0; 
-    padding: 0; 
-    box-sizing: border-box; 
-    font-family: 'Noto Sans Gujarati', sans-serif; 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Noto Sans Gujarati', sans-serif;
     -webkit-tap-highlight-color: transparent;
 }
 
-body { 
-    background-color: var(--bg-color); 
-    color: var(--text-main); 
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); 
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     min-height: 100vh;
 }
 
 /* ================= MODERN HEADER WITH GLASS GLOW ================= */
-.header { 
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%); 
-    color: white; 
-    padding: 14px 18px; 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    position: sticky; 
-    top: 0; 
-    z-index: 100; 
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2); 
+.header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    color: white;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
     backdrop-filter: blur(8px);
 }
 .header h1 { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
 .header p { font-size: 11.5px; opacity: 0.85; margin-top: 1px; }
 
-.container { 
-    padding: 16px; 
-    max-width: 900px; 
-    margin: 0 auto; 
+.container {
+    padding: 16px;
+    max-width: 900px;
+    margin: 0 auto;
 }
 
 .app-view { display: none; animation: viewFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 .app-view.active { display: block; }
-@keyframes viewFadeIn { 
-    from { opacity: 0; transform: translateY(8px); } 
-    to { opacity: 1; transform: translateY(0); } 
+@keyframes viewFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.section-title { 
-    font-size: 15px; 
-    font-weight: 700; 
-    margin-bottom: 12px; 
-    color: var(--primary-blue); 
-    border-bottom: 1px solid var(--border-color); 
-    padding-bottom: 5px; 
+.section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--primary-blue);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 5px;
     margin-top: 20px;
     display: flex;
     align-items: center;
     gap: 6px;
 }
 
-.btn { 
-    padding: 10px 18px; 
-    border-radius: 8px; 
-    font-size: 13.5px; 
-    font-weight: 600; 
-    cursor: pointer; 
-    border: none; 
-    transition: all 0.2s; 
-    display: inline-flex; 
-    align-items: center; 
-    justify-content: center; 
+.btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     gap: 6px;
 }
 .btn-primary { background: var(--primary); color: white; }
@@ -106,20 +106,20 @@ body {
 .btn-secondary { background: #e2e8f0; color: #475569; }
 .btn-secondary:active { background: #cbd5e1; transform: scale(0.98); }
 .btn-success { background: var(--status-emerald); color: white; padding: 12px 25px; font-size: 15px; }
-.btn-delete { background: #fee2e2; color: #991b1b; padding: 6px 12px; font-size: 12px; border-radius: 6px; border: none; cursor:pointer;}
-.btn-new { 
-    background-color: var(--primary); 
-    color: white; 
-    padding: 8px 14px; 
-    border-radius: 20px; 
-    font-weight: 700; 
-    font-size: 12.5px; 
-    cursor: pointer; 
-    border: none; 
-    display: inline-flex; 
-    gap: 6px; 
+.btn-delete { background: #fee2e2; color: #991b1b; padding: 6px 12px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; }
+.btn-new {
+    background-color: var(--primary);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    gap: 6px;
     align-items: center;
-    box-shadow: 0 4px 10px rgba(37,99,235,0.25);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
     transition: transform 0.15s ease;
 }
 .btn-new:active { transform: scale(0.95); }
@@ -136,9 +136,7 @@ body {
     position: relative;
     transition: transform 0.15s ease;
 }
-.header-avatar-btn:active {
-    transform: scale(0.92);
-}
+.header-avatar-btn:active { transform: scale(0.92); }
 .header-avatar-btn img {
     width: 100%;
     height: 100%;
@@ -151,12 +149,12 @@ body {
 /* ================= 2. HERO SEJA CARD & BENTO STATS ================= */
 .hero-seja-card {
     background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #3b82f6 100%);
-    color: white; 
-    padding: 20px 18px; 
-    border-radius: var(--radius-xl); 
+    color: white;
+    padding: 20px 18px;
+    border-radius: var(--radius-xl);
     margin-bottom: 18px;
-    box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.38); 
-    position: relative; 
+    box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.38);
+    position: relative;
     overflow: hidden;
 }
 .hero-seja-card::after {
@@ -166,27 +164,27 @@ body {
     right: -20%;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
     border-radius: 50%;
     pointer-events: none;
 }
 
 .hero-top-strip {
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 10px;
 }
-.hero-badge { 
-    background: rgba(255, 255, 255, 0.18); 
-    backdrop-filter: blur(10px); 
-    padding: 4px 10px; 
-    border-radius: 20px; 
-    font-size: 11px; 
-    font-weight: 600; 
-    display: inline-flex; 
-    align-items: center; 
-    gap: 6px; 
+.hero-badge {
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .live-pulse-dot {
@@ -203,17 +201,17 @@ body {
     100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
 }
 
-.hero-date-chip { 
-    font-size: 11px; 
-    opacity: 0.92; 
-    font-weight: 600; 
-    background: rgba(0, 0, 0, 0.15); 
-    padding: 3px 8px; 
+.hero-date-chip {
+    font-size: 11px;
+    opacity: 0.92;
+    font-weight: 600;
+    background: rgba(0, 0, 0, 0.15);
+    padding: 3px 8px;
     border-radius: 12px;
 }
 .hero-main-row {
-    display: flex; 
-    justify-content: space-between; 
+    display: flex;
+    justify-content: space-between;
     align-items: center;
 }
 .hero-greeting-sub {
@@ -226,18 +224,18 @@ body {
     font-weight: 800;
     letter-spacing: -0.2px;
 }
-.btn-switch-hero { 
-    background: #ffffff; 
-    color: #1e3a8a; 
-    border: none; 
-    padding: 8px 14px; 
-    border-radius: 20px; 
-    font-size: 12px; 
-    font-weight: 700; 
-    cursor: pointer; 
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
-    display: flex; 
-    align-items: center; 
+.btn-switch-hero {
+    background: #ffffff;
+    color: #1e3a8a;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
     gap: 6px;
     transition: transform 0.15s ease;
 }
@@ -292,19 +290,19 @@ body {
 }
 
 /* BENTO STATS GRID */
-.compact-stats-grid { 
+.compact-stats-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px; 
-    margin-bottom: 18px; 
+    gap: 12px;
+    margin-bottom: 18px;
 }
-.compact-stats-grid .modern-stat { 
+.compact-stats-grid .modern-stat {
     background: var(--card-bg);
-    border-radius: var(--radius-lg); 
-    padding: 14px 14px; 
-    display: flex; 
-    align-items: center; 
-    gap: 12px; 
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     box-shadow: var(--shadow-md);
     border: 1px solid var(--border-color);
     cursor: pointer;
@@ -314,20 +312,18 @@ body {
 }
 .compact-stats-grid .modern-stat:active { transform: scale(0.96); box-shadow: var(--shadow-sm); }
 
-.compact-stats-grid .stat-icon-wrap { 
-    width: 44px; 
-    height: 44px; 
-    border-radius: 12px; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    font-size: 20px; 
-    flex-shrink: 0; 
+.compact-stats-grid .stat-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
     transition: transform 0.2s ease;
 }
-.compact-stats-grid .modern-stat:hover .stat-icon-wrap {
-    transform: scale(1.08);
-}
+.compact-stats-grid .modern-stat:hover .stat-icon-wrap { transform: scale(1.08); }
 
 .stat-red { background: linear-gradient(180deg, #ffffff 0%, var(--status-red-bg) 100%); border-color: #fee2e2; }
 .stat-red .stat-icon-wrap { background: #fee2e2; color: #b91c1c; }
@@ -345,16 +341,16 @@ body {
 .stat-blue .stat-icon-wrap { background: #dbeafe; color: #1d4ed8; }
 .stat-blue .stat-number { color: #1e40af; }
 
-.stat-info-wrap .stat-number { 
-    font-size: 22px; 
+.stat-info-wrap .stat-number {
+    font-size: 22px;
     font-weight: 800;
-    line-height: 1.1; 
-    margin-bottom: 2px; 
+    line-height: 1.1;
+    margin-bottom: 2px;
 }
-.stat-info-wrap .stat-label { 
-    font-size: 11.5px; 
+.stat-info-wrap .stat-label {
+    font-size: 11.5px;
     font-weight: 600;
-    color: var(--text-muted); 
+    color: var(--text-muted);
 }
 
 .village-stats-strip {
@@ -383,11 +379,11 @@ body {
 }
 
 .quick-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-.modern-action { 
-    background: white; 
-    border-radius: var(--radius-md); 
-    padding: 14px 16px; 
-    border: 1px solid var(--border-color); 
+.modern-action {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
     box-shadow: var(--shadow-sm);
     display: flex;
     align-items: center;
@@ -403,7 +399,7 @@ body {
 
 .chart-card { background: white; border-radius: var(--radius-lg); padding: 16px; margin-bottom: 20px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
 .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.chart-header h3 { font-size: 14px; font-weight: 700; color: #334155; display:flex; align-items:center; gap:6px;}
+.chart-header h3 { font-size: 14px; font-weight: 700; color: #334155; display: flex; align-items: center; gap: 6px; }
 
 .portal-links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 25px; }
 .portal-chip {
@@ -426,36 +422,36 @@ body {
 .portal-chip:active { transform: scale(0.96); }
 
 /* ================= 3. MODERN FLOATING PILL NAVIGATION ================= */
-.bottom-nav { 
-    position: fixed; 
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)); 
+.bottom-nav {
+    position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     left: 12px;
     right: 12px;
     max-width: 500px;
     margin: 0 auto;
-    background: rgba(255, 255, 255, 0.94); 
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    display: flex; 
-    justify-content: space-around; 
+    display: flex;
+    justify-content: space-around;
     align-items: center;
-    padding: 6px 6px; 
+    padding: 6px;
     border-radius: 32px;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04); 
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(0, 0, 0, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.8);
     z-index: 120;
 }
 
-.nav-item { 
-    flex: 1; 
+.nav-item {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #64748b; 
-    font-size: 10.5px; 
-    font-weight: 700; 
-    cursor: pointer; 
+    color: #64748b;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
     min-height: 42px;
     padding: 4px 2px;
     border-radius: 20px;
@@ -463,16 +459,16 @@ body {
     position: relative;
 }
 
-.nav-item i { 
-    font-size: 17px; 
-    margin-bottom: 2px; 
-    display: block; 
+.nav-item i {
+    font-size: 17px;
+    margin-bottom: 2px;
+    display: block;
     transition: transform 0.2s ease;
 }
 
-.nav-item.active { 
-    color: #1e3a8a; 
-    background: rgba(37, 99, 235, 0.08); 
+.nav-item.active {
+    color: #1e3a8a;
+    background: rgba(37, 99, 235, 0.08);
 }
 
 .nav-item.active i {
@@ -480,9 +476,7 @@ body {
     color: #2563eb;
 }
 
-.nav-item:active { 
-    transform: scale(0.92); 
-}
+.nav-item:active { transform: scale(0.92); }
 
 /* ================= 4. 135-D & PEDHINAMU MODERN UI ================= */
 .view-header-row {
@@ -516,16 +510,16 @@ body {
 }
 
 .search-box { position: relative; display: flex; align-items: center; margin-bottom: 8px; }
-.search-box input { 
-    width: 100%; 
-    padding: 10px 38px 10px 36px; 
-    border-radius: 10px; 
-    border: 1px solid var(--border-color); 
-    font-size: 13.5px; 
-    outline: none; 
+.search-box input {
+    width: 100%;
+    padding: 10px 38px 10px 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    font-size: 13.5px;
+    outline: none;
     background: #ffffff;
 }
-.search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
 .search-icon { position: absolute; left: 12px; color: var(--text-muted); font-size: 14px; }
 .clear-icon { position: absolute; right: 12px; color: var(--text-muted); cursor: pointer; font-size: 14px; }
 
@@ -606,7 +600,7 @@ body {
 .tab-btn.active {
     background: #ffffff;
     color: var(--primary-deep);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 .tab-btn-pending.active { color: #b91c1c; }
 .tab-btn-active.active { color: #b45309; }
@@ -659,25 +653,13 @@ body {
 .breadcrumbs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; overflow-x: auto; white-space: nowrap; }
 .crumb-link { color: var(--primary-blue); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .dir-summary-strip { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); padding: 0 4px; }
-.seja-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 25px; }
-.seja-grid-card { background: white; border-radius: 12px; padding: 14px; box-shadow: var(--shadow-sm); border: 1px solid #eef2f6; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
-.seja-grid-card.my-seja { border: 2px solid #2563eb; background: #f8faff; }
-.seja-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-.seja-card-title { font-size: 15px; font-weight: 700; color: var(--primary-blue); }
+.seja-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 25px; }
+
 .badge-charge { font-size: 10px; padding: 2px 7px; border-radius: 12px; font-weight: 600; }
 .badge-charge.permanent, .badge.permanent { background: #d1fae5; color: #065f46; }
 .badge-charge.additional, .badge.additional { background: #fef3c7; color: #92400e; }
 .badge { background-color: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
 
-.talati-info { font-size: 13px; color: var(--text-main); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-.seja-counts-bar { font-size: 11px; color: var(--text-muted); background: #f1f5f9; padding: 6px 10px; border-radius: 6px; display: flex; justify-content: space-between; margin-bottom: 10px; }
-.seja-quick-actions { display: flex; gap: 8px; border-top: 1px solid #f1f5f9; padding-top: 10px; }
-.btn-contact { flex: 1; padding: 6px 8px; border-radius: 6px; border: none; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; text-decoration: none; }
-.btn-call { background: #eff6ff; color: #1d4ed8; }
-.btn-wa { background: #f0fdf4; color: #15803d; }
-.loading-state { grid-column: 1 / -1; text-align: center; padding: 40px 10px; color: var(--text-muted); }
-
-/* PANCHAYAT & VILLAGE */
 .seja-detail-banner { background: linear-gradient(135deg, #1e3a8a, #0d47a1); color: white; padding: 16px; border-radius: 12px; box-shadow: var(--shadow-md); }
 .seja-detail-banner h2 { font-size: 18px; margin-bottom: 4px; }
 .seja-detail-banner p { font-size: 13px; opacity: 0.9; }
@@ -691,7 +673,7 @@ body {
 .village-chip-btn { display: inline-flex; align-items: center; gap: 5px; background: white; border: 1px solid #cbd5e1; border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 600; color: #334155; margin: 3px 4px 3px 0; cursor: pointer; }
 
 /* MODALS */
-.modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: flex-end; z-index: 200; }
+.modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; justify-content: center; align-items: flex-end; z-index: 200; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .modal-card { background: white; width: 100%; max-width: 600px; border-radius: 16px 16px 0 0; max-height: 85vh; display: flex; flex-direction: column; animation: slideUp 0.3s ease; }
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border-color); }
@@ -725,16 +707,7 @@ body {
 .btn-mini-wa { background-color: #16a34a; }
 .btn-mini-copy { background-color: #64748b; }
 
-
-
 /* ================= COMPACT & ELEGANT SEJA DIRECTORY CARDS ================= */
-.seja-grid { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 8px; 
-    margin-bottom: 25px; 
-}
-
 .seja-compact-card {
     background: #ffffff;
     border-radius: 14px;
@@ -748,20 +721,12 @@ body {
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
 }
-
-.seja-compact-card:active {
-    transform: scale(0.985);
-    background: #f8fafc;
-}
-
-/* પોતાના સેજા માટે હાઈલાઈટ */
+.seja-compact-card:active { transform: scale(0.985); background: #f8fafc; }
 .seja-compact-card.my-seja {
     border-color: #93c5fd;
     border-left: 4px solid #2563eb;
     background: linear-gradient(90deg, #f0f7ff 0%, #ffffff 45%);
 }
-
-/* ડાબી બાજુ તલાટી પ્રોફાઇલ અવતાર */
 .seja-card-avatar {
     width: 44px;
     height: 44px;
@@ -772,46 +737,12 @@ body {
     background: #f1f5f9;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
-
-.seja-compact-card.my-seja .seja-card-avatar {
-    border-color: #3b82f6;
-}
-
-.seja-card-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-/* વચ્ચેની વિગતો */
-.seja-card-body {
-    flex: 1;
-    min-width: 0; /* Text truncation માટે */
-}
-
-.seja-card-top {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 2px;
-}
-
-.seja-title {
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--primary-deep);
-}
-
-.my-seja-tag {
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #1d4ed8;
-    background: #dbeafe;
-    padding: 1px 6px;
-    border-radius: 8px;
-}
-
+.seja-compact-card.my-seja .seja-card-avatar { border-color: #3b82f6; }
+.seja-card-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.seja-card-body { flex: 1; min-width: 0; }
+.seja-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.seja-title { font-size: 14px; font-weight: 800; color: var(--primary-deep); }
+.my-seja-tag { font-size: 9.5px; font-weight: 700; color: #1d4ed8; background: #dbeafe; padding: 1px 6px; border-radius: 8px; }
 .seja-talati-name {
     font-size: 12.5px;
     font-weight: 700;
@@ -821,29 +752,9 @@ body {
     text-overflow: ellipsis;
     margin-bottom: 3px;
 }
-
-.seja-sub-stats {
-    font-size: 11px;
-    color: #64748b;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.dot-sep {
-    color: #cbd5e1;
-    font-size: 9px;
-}
-
-/* જમણી બાજુના એક્શન બટનો (કોલ & વોટ્સએપ) */
-.seja-card-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
+.seja-sub-stats { font-size: 11px; color: #64748b; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.dot-sep { color: #cbd5e1; font-size: 9px; }
+.seja-card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .action-circle-btn {
     width: 34px;
     height: 34px;
@@ -856,23 +767,9 @@ body {
     transition: transform 0.15s ease;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
-
-.action-circle-btn:active {
-    transform: scale(0.9);
-}
-
-.action-circle-btn.call {
-    background: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #bfdbfe;
-}
-
-.action-circle-btn.wa {
-    background: #f0fdf4;
-    color: #16a34a;
-    border: 1px solid #bbf7d0;
-}
-
+.action-circle-btn:active { transform: scale(0.9); }
+.action-circle-btn.call { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.action-circle-btn.wa { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
 .no-contact-dot {
     width: 32px;
     height: 32px;
@@ -885,62 +782,56 @@ body {
     background: #f8fafc;
 }
 
-
-
-
-
 /* ================= 6. PEDHINAMU & TREE STYLES ================= */
 .stepper { display: flex; justify-content: space-between; margin-bottom: 20px; position: relative; border-bottom: 2px solid #e2e8f0; }
-.step-indicator { flex: 1; text-align: center; padding: 12px 10px; color: #94a3b8; font-weight: 600; font-size: 14px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;}
+.step-indicator { flex: 1; text-align: center; padding: 12px 10px; color: #94a3b8; font-weight: 600; font-size: 14px; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
 .step-indicator.active { color: var(--primary); border-bottom-color: var(--primary); }
-.step-content { display: none; } .step-content.active { display: block; }
+.step-content { display: none; }
+.step-content.active { display: block; }
 .form-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-bottom: 15px; }
 .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .form-group { display: flex; flex-direction: column; }
 .form-label { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px; }
-.form-control { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #f8fafc; outline: none; width: 100%; box-sizing: border-box;}
-.form-control:focus { border-color: var(--primary); background: #ffffff; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+.form-control { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #f8fafc; outline: none; width: 100%; box-sizing: border-box; }
+.form-control:focus { border-color: var(--primary); background: #ffffff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
 .custom-input { margin-top: 8px; display: none; background: #fffbeb; border-color: #fcd34d; }
 .action-btns { display: flex; justify-content: space-between; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 15px; }
 .list-box { background: white; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; max-height: 250px; overflow-y: auto; margin-bottom: 10px; }
-.list-item { padding: 10px 15px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--primary); background: #f8fafc; margin-bottom: 8px; font-size:14px;}
+.list-item { padding: 10px 15px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--primary); background: #f8fafc; margin-bottom: 8px; font-size: 14px; }
 
-/* Tree Structure */
 .tree-wrapper {
-        width: 100% !important;
-        overflow: visible !important;
-        display: flex !important;
-        justify-content: center !important;
-    }
-
-    /* સુધારો: અહી 100% ના બદલે max-content હોવું ફરજિયાત છે, નહીંતર ઝાડવું કાગળમાં સંકોચાઈ જશે */
-    .tree {
-        width: max-content !important; 
-        transform-origin: top center !important;
-    }
-.tree ul { padding-top: 20px; position: relative; display: flex; justify-content: center; padding-left: 0; margin: 0; }
-.tree ul ul { padding-top: 20px; }
-.tree li { float: left; text-align: center; list-style-type: none; position: relative; padding: 20px 5px 0 5px; }
-.tree li::before, .tree li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid #000; width: 50%; height: 20px; }
+    width: 100% !important;
+    overflow: visible !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+.tree {
+    width: max-content !important;
+    transform-origin: top center !important;
+}
+.tree ul { padding-top: var(--tree-space, 18px) !important; position: relative; display: flex; justify-content: center; padding-left: 0; margin: 0; }
+.tree li { float: left; text-align: center; list-style-type: none; position: relative; padding: var(--tree-space, 18px) 4px 0 4px !important; }
+.tree li::before, .tree li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid #000; width: 50%; height: var(--tree-space, 18px) !important; }
 .tree li::after { right: auto; left: 50%; border-left: 2px solid #000; }
 .tree li:only-child::after, .tree li:only-child::before { display: none; }
 .tree li:only-child { padding-top: 0; }
 .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
 .tree li:last-child::before { border-right: 2px solid #000; border-radius: 0 5px 0 0; }
 .tree li:first-child::after { border-radius: 5px 0 0 0; }
-.tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid #000; width: 0; height: 20px; transform: translateX(-50%); }
+.tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid #000; width: 0; height: var(--tree-space, 18px) !important; transform: translateX(-50%); }
 
 .heir-box { border: 2px solid #000; padding: 5px 10px; display: inline-block; background-color: white; min-width: 80px; line-height: 1.3; font-size: 14px; position: relative; z-index: 2; white-space: nowrap; }
-.root-box { font-weight: bold; margin-bottom: 0px; white-space: normal; max-width: 250px; word-wrap: break-word;}
-.female-box { border-radius: 12px; } 
-.male-box { border-radius: 4px; } 
+.root-box { font-weight: bold; margin-bottom: 0px; white-space: normal; max-width: 250px; word-wrap: break-word; }
+.female-box { border-radius: 12px; }
+.male-box { border-radius: 4px; }
 .deceased-box { background-color: #e2e8f0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 .minor-box { border: 2px dashed #000 !important; }
 .wrapped-box { white-space: normal !important; word-wrap: break-word; max-width: 100px; }
 
-/* A4 Print Layout */
-.a4-page { width: 210mm; min-height: 297mm; background: white; margin: 0 auto; padding: 15mm 20mm; box-sizing: border-box; font-size: 15px; line-height: 1.6; color: black; display:none; }
-.text-center { text-align: center; } .bold { font-weight: bold; } .underline { text-decoration: underline; text-underline-offset: 3px; }
+.a4-page { width: 210mm; min-height: 297mm; background: white; margin: 0 auto; padding: 15mm 20mm; box-sizing: border-box; font-size: 15px; line-height: 1.6; color: black; display: none; }
+.text-center { text-align: center; }
+.bold { font-weight: bold; }
+.underline { text-decoration: underline; text-underline-offset: 3px; }
 .justify-indent { text-align: justify; text-indent: 50px; margin-bottom: 12px; }
 #pdf-panch-table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; margin: 8px 0 !important; }
 #pdf-panch-table thead th { padding: 6px 3px !important; font-size: 12px !important; background-color: #f8fafc !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -951,122 +842,15 @@ body {
 .photo-box { border: 1px dashed black; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; background: white; }
 .top-photo { width: 32mm; height: 42mm; }
 
-/* =========================================================
-   A4 PRINT STYLES - પેઢીનામું પ્રિન્ટિંગ સેટિંગ્સ
-   ========================================================= */
-@media print {
-    /* ૧. બ્રાઉઝર અને પેજ માર્જિન સેટિંગ */
-    @page {
-        size: A4 portrait;
-        margin: 10mm 15mm;
-    }
-
-    /* ૨. પ્રિન્ટ વખતે ન છાપવાની તમામ ચીજો હાઇડ કરો */
-    .no-print,
-    .header,
-    .bottom-nav,
-    .modal-backdrop,
-    .swal2-container,
-    #toast {
-        display: none !important;
-    }
-
-    /* ૩. બોડી સેટિંગ્સ - સ્ક્રોલ અને બેકગ્રાઉન્ડ દૂર કરવા */
-    body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        min-height: auto !important;
-    }
-
-    /* ૪. પેઢીનામું A4 કન્ટેનર ફક્ત પ્રિન્ટ વખતે જ દેખાશે */
-    #pedhinamu-page {
-        display: block !important;
-        width: 100% !important;
-        min-height: auto !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-sizing: border-box !important;
-        font-size: 14px !important;
-        line-height: 1.6 !important;
-    }
-
-    /* ૫. પેજ બ્રેક - પાનું ૨ (પંચનામું) આપોઆપ નવા પાને જાય */
-    .page-break {
-        break-before: page !important;
-        page-break-before: always !important;
-    }
-
-    /* ૬. પેઢી આંબો કટ ન થાય તે માટે */
-    .tree-wrapper {
-        width: 100% !important;
-        overflow: visible !important;
-        display: flex !important;
-        justify-content: center !important;
-    }
-
-    /* ૮. પ્રિન્ટ માટે Compact Tree Styles (પહોળાઈ બચાવવા માટે) */
-    .tree li {
-        padding: 12px 2px 0 2px !important;
-    }
-    .tree ul {
-        padding-top: 12px !important;
-    }
-    .tree li::before, .tree li::after {
-        height: 12px !important;
-    }
-    .tree ul ul::before {
-        height: 12px !important;
-    }
-    .heir-box {
-        padding: 3px 5px !important;
-        font-size: 11.5px !important;
-        min-width: 60px !important;
-    }
-    .root-box {
-        font-size: 13px !important;
-        max-width: 220px !important;
-    }
-
-    .tree {
-        width: 100% !important;
-    }
-
-    /* ૭. પંચોના ટેબલનું ફોર્મેટિંગ અને પેજ સ્પ્લિટ અટકાવવું */
-    #pdf-panch-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        page-break-inside: avoid !important;
-    }
-
-    #pdf-panch-table th,
-    #pdf-panch-table td {
-        border: 1px solid #000000 !important;
-        padding: 4px 2px !important;
-        color: #000000 !important;
-    }
-
-    /* પ્રિન્ટ વખતે ગ્રે બેકગ્રાઉન્ડ કલર છાપવા માટે */
-    .deceased-box {
-        background-color: #e2e8f0 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-    }
-}
-
-
-
-
+/* ================= 7. AREA CALCULATOR & MODALS ================= */
 .pedhinamu-modal-card { width: 100%; max-width: 840px; height: 92vh; border-radius: 20px 20px 0 0 !important; background: white; display: flex; flex-direction: column; }
 @media (min-width: 841px) { .pedhinamu-modal-card { border-radius: 16px !important; height: 88vh; margin-bottom: 20px; } }
 
-/* ================= 7. AREA CALCULATOR ================= */
 .area-modal-card { width: 100%; max-width: 650px; height: 88vh; border-radius: 20px 20px 0 0 !important; background: white; display: flex; flex-direction: column; }
 @media (min-width: 841px) { .area-modal-card { border-radius: 16px !important; height: 85vh; margin-bottom: 20px; } }
 .calc-tabs { display: flex; background: #f1f5f9; border-radius: 8px; padding: 3px; gap: 4px; margin-bottom: 15px; }
 .calc-tab-btn { flex: 1; border: none; background: transparent; padding: 8px 4px; font-size: 12px; font-weight: 700; color: #64748b; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
-.calc-tab-btn.active { background: white; color: var(--primary-blue); box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+.calc-tab-btn.active { background: white; color: var(--primary-blue); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); }
 .calc-pane { display: none; }
 .calc-pane.active { display: block; }
 .bold-input { font-weight: 700; color: #0d47a1; }
@@ -1088,7 +872,7 @@ body {
     margin-bottom: 15px;
 }
 .avatar-wrapper { position: relative; width: 90px; height: 90px; margin: 0 auto 6px auto; }
-.avatar-wrapper img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #bfdbfe; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.avatar-wrapper img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #bfdbfe; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
 .avatar-edit-badge {
     position: absolute;
     bottom: 0;
@@ -1124,7 +908,6 @@ body {
     gap: 6px;
 }
 
-/* Service Book Timeline */
 .timeline-container { position: relative; padding-left: 20px; margin-top: 10px; }
 .timeline-container::before { content: ''; position: absolute; left: 6px; top: 5px; bottom: 5px; width: 2px; background: #cbd5e1; }
 .timeline-item { position: relative; margin-bottom: 16px; }
@@ -1146,23 +929,15 @@ body {
 .timeline-place { font-weight: 700; color: #0f172a; font-size: 13px; }
 .timeline-period { font-size: 11px; color: #64748b; font-weight: 600; }
 
-/* TOAST NOTIFICATION */
-#toast { visibility: hidden; min-width: 250px; background-color: #1e293b; color: #fff; text-align: center; border-radius: 8px; padding: 14px; position: fixed; z-index: 1000; left: 50%; bottom: 85px; transform: translateX(-50%); font-size: 13.5px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);}
+/* TOAST & SKELETON */
+#toast { visibility: hidden; min-width: 250px; background-color: #1e293b; color: #fff; text-align: center; border-radius: 8px; padding: 14px; position: fixed; z-index: 1000; left: 50%; bottom: 85px; transform: translateX(-50%); font-size: 13.5px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); }
 #toast.show { visibility: visible; animation: fadein 0.4s, fadeout 0.4s 2.4s; }
-@keyframes fadein { from {bottom: 40px; opacity: 0;} to {bottom: 85px; opacity: 1;} }
-@keyframes fadeout { from {bottom: 85px; opacity: 1;} to {bottom: 40px; opacity: 0;} }
-
-/* ================= 9. NATIVE BOTTOM SHEET & SKELETON SHIMMER ================= */
-
-/* તમામ મોડલ્સ માટે નેટિવ બોટમ શીટ ડ્રેગ હેન્ડલ પિલ */
-.modal-backdrop {
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-}
+@keyframes fadein { from { bottom: 40px; opacity: 0; } to { bottom: 85px; opacity: 1; } }
+@keyframes fadeout { from { bottom: 85px; opacity: 1; } to { bottom: 40px; opacity: 0; } }
 
 .modal-card::before {
     content: '';
-    display: block; /* સુધારો: none ના બદલે block */
+    display: block;
     width: 38px;
     height: 4px;
     background: #cbd5e1;
@@ -1170,19 +945,14 @@ body {
     margin: 8px auto 4px auto;
     flex-shrink: 0;
 }
-
-/* સેન્ટર્ડ મોડલ્સ માટે હેન્ડલ હાઇડ કરવું */
 #modal-login .modal-card::before,
 #modal-change-password .modal-card::before,
 #modal-seja-switch .modal-card::before,
 #modal-edit-village .modal-card::before,
 #modal-new-notice .modal-card::before,
 #modal-edit-notice .modal-card::before,
-#modal-add-posting .modal-card::before {
-    display: none;
-}
+#modal-add-posting .modal-card::before { display: none; }
 
-/* સ્કેલેટન શિમર કાર્ડ્સ એનિમેશન */
 .skeleton-card {
     background: #ffffff;
     border-radius: var(--radius-lg);
@@ -1196,38 +966,19 @@ body {
     position: relative;
     overflow: hidden;
 }
-
-.skeleton-line {
-    height: 12px;
-    background: #e2e8f0;
-    border-radius: 6px;
-    position: relative;
-    overflow: hidden;
-}
-
+.skeleton-line { height: 12px; background: #e2e8f0; border-radius: 6px; position: relative; overflow: hidden; }
 .skeleton-line::after {
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0) 100%);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0) 100%);
     animation: shimmerPulse 1.4s infinite;
 }
+@keyframes shimmerPulse { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
 
-@keyframes shimmerPulse {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
-}
-
-/* ================= BOTTOM NAV PROFILE AVATAR ================= */
-.nav-item-profile {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 !important;
-}
-
+.nav-item-profile { display: flex; align-items: center; justify-content: center; padding: 0 !important; }
 .nav-avatar-circle {
-    width: 35px; /* કદ ૨૭px થી વધારીને ૩૫px કર્યું */
+    width: 35px;
     height: 35px;
     border-radius: 50%;
     display: flex;
@@ -1240,41 +991,17 @@ body {
     background: #f1f5f9;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
-
-.nav-avatar-circle img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-}
-
-.nav-avatar-circle i {
-    font-size: 26px !important;
-    margin: 0 !important;
-    color: #64748b;
-}
-
-/* પ્રોફાઇલ ટેબ સક્રિય (Active) હોય ત્યારે બ્લૂ રિંગ અને ગ્લો */
-.nav-item-profile.active {
-    background: transparent !important; /* પ્રોફાઇલ માટે પાછળનો સ્ક્વેર બેકગ્રાઉન્ડ હટાવ્યો */
-}
-
+.nav-avatar-circle img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.nav-avatar-circle i { font-size: 26px !important; margin: 0 !important; color: #64748b; }
+.nav-item-profile.active { background: transparent !important; }
 .nav-item.active .nav-avatar-circle {
     border-color: #2563eb;
     box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.35), 0 3px 8px rgba(37, 99, 235, 0.2);
     transform: scale(1.08);
 }
+.nav-item.active .nav-avatar-circle i { color: #2563eb; }
 
-.nav-item.active .nav-avatar-circle i {
-    color: #2563eb;
-}
-
-
-
-/* =========================================================
-   LIVE PREVIEW & DYNAMIC TREE CONTROLS CSS
-   ========================================================= */
+/* ================= LIVE PREVIEW & TREE CONTROLS ================= */
 .tree-controls-panel {
     background: #ffffff;
     border: 1px solid #cbd5e1;
@@ -1285,7 +1012,7 @@ body {
     gap: 15px;
     flex-wrap: wrap;
     justify-content: space-between;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 .control-group { display: flex; align-items: center; gap: 8px; }
 .control-label { font-size: 13px; font-weight: 800; }
@@ -1329,14 +1056,7 @@ body {
     align-items: flex-start;
 }
 
-/* ડાયનેમિક CSS વેરીએબલ સપોર્ટ (જાવાસ્ક્રિપ્ટ સીધું આ વેરીએબલ બદલશે) */
-.tree ul { padding-top: var(--tree-space, 18px) !important; }
-.tree li { padding: var(--tree-space, 18px) 4px 0 4px !important; }
-.tree li::before, .tree li::after { height: var(--tree-space, 18px) !important; }
-.tree ul ul::before { height: var(--tree-space, 18px) !important; }
-
-
-/* ================= 135-D TABLE VIEW & A4 PRINT ================= */
+/* ================= 135-D TABLE VIEW ================= */
 .table-135d-scroll-wrap {
     width: 100%;
     overflow-x: auto;
@@ -1344,14 +1064,12 @@ body {
     border-radius: 10px;
     border: 1px solid var(--border-color);
 }
-
 .table-135d-grid {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
     min-width: 780px;
 }
-
 .table-135d-grid th,
 .table-135d-grid td {
     border: 1px solid #cbd5e1;
@@ -1360,18 +1078,15 @@ body {
     vertical-align: middle;
     line-height: 1.4;
 }
-
 .table-135d-grid thead th {
     background: #eff6ff;
     color: #0f172a;
     font-weight: 800;
     white-space: nowrap;
 }
+.table-135d-grid tbody tr:nth-child(even) { background: #f8fafc; }
 
-.table-135d-grid tbody tr:nth-child(even) {
-    background: #f8fafc;
-}
-
+/* ================= SINGLE CLEAN @media print BLOCK ================= */
 @media print {
     @page {
         size: A4 portrait;
@@ -1395,7 +1110,7 @@ body {
         min-height: auto !important;
     }
 
-    /* ડિફોલ્ટ: પેઢીનામું પ્રિન્ટ મોડ */
+    /* Pedhinamu A4 Print Mode */
     body:not(.printing-135d-table) .container {
         display: none !important;
     }
@@ -1423,34 +1138,12 @@ body {
         justify-content: center !important;
     }
 
-    .tree {
-        width: 100% !important;
-    }
-
-    .tree li {
-        padding: 12px 2px 0 2px !important;
-    }
-
-    .tree ul {
-        padding-top: 12px !important;
-    }
-
-    .tree li::before,
-    .tree li::after,
-    .tree ul ul::before {
-        height: 12px !important;
-    }
-
-    .heir-box {
-        padding: 3px 5px !important;
-        font-size: 11.5px !important;
-        min-width: 60px !important;
-    }
-
-    .root-box {
-        font-size: 13px !important;
-        max-width: 220px !important;
-    }
+    .tree { width: 100% !important; }
+    .tree li { padding: 12px 2px 0 2px !important; }
+    .tree ul { padding-top: 12px !important; }
+    .tree li::before, .tree li::after, .tree ul ul::before { height: 12px !important; }
+    .heir-box { padding: 3px 5px !important; font-size: 11.5px !important; min-width: 60px !important; }
+    .root-box { font-size: 13px !important; max-width: 220px !important; }
 
     #pdf-panch-table {
         width: 100% !important;
@@ -1471,7 +1164,7 @@ body {
         print-color-adjust: exact !important;
     }
 
-    /* ૧૩૫-ડી ટેબલ A4 પ્રિન્ટ મોડ */
+    /* 135-D Table A4 Print Mode */
     body.printing-135d-table #pedhinamu-page,
     body.printing-135d-table .view-header-row,
     body.printing-135d-table .desk-sticky-controls,
@@ -1500,6 +1193,11 @@ body {
 
     body.printing-135d-table #135d-table-print-header {
         display: block !important;
+        visibility: visible !important;
+        margin-bottom: 10px !important;
+        padding-bottom: 6px !important;
+        border-bottom: 1.5px solid #000000 !important;
+        color: #000000 !important;
     }
 
     body.printing-135d-table .table-135d-scroll-wrap {
