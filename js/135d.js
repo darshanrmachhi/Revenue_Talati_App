@@ -3,6 +3,7 @@
 var currentVillageFilter = 'all';
 var currentTypeFilter = 'all';
 var currentEditingNoticeId = null;
+var is135dTableMode = false;
 
 var STANDARD_NOTICE_TYPES = [
     'વારસાઈ',
@@ -15,13 +16,13 @@ var STANDARD_NOTICE_TYPES = [
 ];
 
 // =========================================================
-// ૧. હેલ્પર ફંક્શન્સ (નોટિસ ડેટા રીડર્સ, મોબાઈલ & સ્ટેટસ કેલ્ક્યુલેટર)
+// ૧. હેલ્પર ફંક્શન્સ (ડેટા રીડર્સ, સર્વે/મોબાઈલ & સ્ટેટસ કેલ્ક્યુલેટર)
 // =========================================================
 function getNoticeType(item) {
     if (!item || typeof item !== 'object') return '';
     var directVal = item.Notice_Type || item.notice_type || item.NoticeType ||
-                    item.type || item.Type || item.Notice_type ||
-                    item.Prakar || item.prakar || item.Subject || item.Notice_Subject;
+                    item.type || item.Type || item.Prakar || item.prakar ||
+                    item.Subject || item.Notice_Subject;
     if (directVal && String(directVal).trim() !== '' && String(directVal).trim() !== '-') {
         return String(directVal).trim();
     }
@@ -45,23 +46,19 @@ function getNoticeType(item) {
 }
 
 function getNoticeGenDate(item) {
-    if (!item) return '';
-    return item.Generated_Date || item.Notice_Date || item.NoticeDate || item.date || item.Date || '';
+    return item ? (item.Generated_Date || item.Notice_Date || item.NoticeDate || item.date || item.Date || '') : '';
 }
 
 function getNoticeRecDate(item) {
-    if (!item) return '';
-    return item.Received_Date || item.ReceivedDate || item.received_date || item.Rec_Date || '';
+    return item ? (item.Received_Date || item.ReceivedDate || item.received_date || item.Rec_Date || '') : '';
 }
 
 function getNoticeServedDate(item) {
-    if (!item) return '';
-    return item.Served_Date || item.ServedDate || item.served_date || '';
+    return item ? (item.Served_Date || item.ServedDate || item.served_date || '') : '';
 }
 
 function getNoticeSubDate(item) {
-    if (!item) return '';
-    return item.Submitted_Date || item.SubmittedDate || item.submitted_date || '';
+    return item ? (item.Submitted_Date || item.SubmittedDate || item.submitted_date || '') : '';
 }
 
 function getNoticeMobile(item) {
@@ -69,6 +66,17 @@ function getNoticeMobile(item) {
     var raw = item.Mobile_No || item.Khatedar_Mobile || item.mobile || item.Mobile || '';
     var clean = toEnglishDigits(String(raw)).replace(/[^0-9]/g, '');
     return clean.length >= 10 ? clean.slice(-10) : '';
+}
+
+function formatSurveysText(item, fallbackText) {
+    var fb = fallbackText !== undefined ? fallbackText : '';
+    if (!item || !item.Survey_Numbers) return fb;
+    if (Array.isArray(item.Survey_Numbers)) {
+        if (item.Survey_Numbers.length === 0) return fb;
+        return item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
+    }
+    var str = String(item.Survey_Numbers).trim();
+    return str ? toGujaratiDigits(str) : fb;
 }
 
 function buildNoticeCallButtonHtml(mobile10) {
@@ -113,7 +121,7 @@ function evaluateNoticeStatus(item, todayDate) {
 }
 
 // =========================================================
-// ૨. નોંધ પ્રકાર આધારિત ડાયનેમિક ફિલ્ડ્સ રેન્ડરર (UI BUILDER)
+// ૨. નોંધ પ્રકાર આધારિત ડાયનેમિક ફિલ્ડ્સ રેન્ડરર
 // =========================================================
 function handleNoticeTypeChange(prefix, initialData) {
     var typeSel = document.getElementById(prefix === 'new' ? 'notice-type' : 'edit-notice-type');
@@ -207,13 +215,7 @@ function updateNoticeDueDatePreview(prefix) {
     var pDiv = document.getElementById(prefix === 'new' ? 'notice-due-preview-new' : 'notice-due-preview-edit');
     if (!sInput || !pDiv) return;
 
-    var sVal = sInput.value;
-    if (!sVal) {
-        pDiv.style.display = 'none';
-        return;
-    }
-
-    var sDate = parseUniversalDate(sVal);
+    var sDate = sInput.value ? parseUniversalDate(sInput.value) : null;
     if (!sDate || isNaN(sDate.getTime())) {
         pDiv.style.display = 'none';
         return;
@@ -222,6 +224,67 @@ function updateNoticeDueDatePreview(prefix) {
     var dueDate = new Date(sDate.getTime() + (30 * 24 * 60 * 60 * 1000));
     pDiv.innerHTML = `<i class="bi bi-calendar-check-fill"></i> કાનૂની ૩૦ દિવસ પૂર્ણ તારીખ: ${formatDisplayDateGujarati(dueDate)}`;
     pDiv.style.display = 'block';
+}
+
+function buildDynamicNoticePayload(prefix, type) {
+    var khatedarSummary = "";
+    var dynData = {};
+
+    if (type === 'વારસાઈ') {
+        var decName = safeGetValue(prefix + '-dyn-deceased');
+        var hCount = safeGetValue(prefix + '-dyn-heirs-count');
+        if (!decName) return { error: "કૃપા કરી મરનાર ખાતેદારનું નામ દાખલ કરો." };
+        dynData.Deceased_Name = decName;
+        dynData.Heirs_Count = hCount ? parseInt(toEnglishDigits(hCount), 10) : 0;
+        khatedarSummary = "મરનાર: " + decName + (dynData.Heirs_Count ? " (કુલ વારસદાર: " + toGujaratiDigits(dynData.Heirs_Count) + ")" : "");
+    } else if (type === 'હયાતીમાં હક્ક દાખલ') {
+        var giver = safeGetValue(prefix + '-dyn-giver');
+        var tCount = safeGetValue(prefix + '-dyn-takers-count');
+        if (!giver) return { error: "કૃપા કરી મૂળ ખાતેદારનું નામ દાખલ કરો." };
+        dynData.Giver_Name = giver;
+        dynData.Takers_Count = tCount ? parseInt(toEnglishDigits(tCount), 10) : 0;
+        khatedarSummary = "હયાતી વારસાઈ: " + giver + (dynData.Takers_Count ? " (વારસદાર: " + toGujaratiDigits(dynData.Takers_Count) + ")" : "");
+    } else if (type === 'વેચાણ') {
+        var seller = safeGetValue(prefix + '-dyn-seller');
+        var buyer = safeGetValue(prefix + '-dyn-buyer');
+        if (!seller || !buyer) return { error: "કૃપા કરી વેચનાર અને ખરીદનાર બંનેનાં નામ દાખલ કરો." };
+        dynData.Seller_Name = seller;
+        dynData.Buyer_Name = buyer;
+        khatedarSummary = "વેચનાર: " + seller + " ➔ ખરીદનાર: " + buyer;
+    } else if (type === 'બોજો દાખલ') {
+        var borrower = safeGetValue(prefix + '-dyn-borrower');
+        var bank = safeGetValue(prefix + '-dyn-bank');
+        if (!borrower) return { error: "કૃપા કરી ખાતેદારનું નામ દાખલ કરો." };
+        dynData.Borrower_Name = borrower;
+        dynData.Bank_Name = bank;
+        khatedarSummary = "ખાતેદાર: " + borrower + (bank ? " [" + bank + "]" : "");
+    } else if (type === 'બોજો કમી') {
+        var borrowerRel = safeGetValue(prefix + '-dyn-borrower-rel');
+        var bankRel = safeGetValue(prefix + '-dyn-bank-rel');
+        if (!borrowerRel) return { error: "કૃપા કરી ખાતેદારનું નામ દાખલ કરો." };
+        dynData.Borrower_Name = borrowerRel;
+        dynData.Bank_Name = bankRel;
+        khatedarSummary = "બોજો કમી: " + borrowerRel + (bankRel ? " [" + bankRel + "]" : "");
+    } else if (type === 'વહેંચણી') {
+        var parties = safeGetValue(prefix + '-dyn-share-parties');
+        if (!parties) return { error: "કૃપા કરી ખાતેદારોનાં નામ દાખલ કરો." };
+        khatedarSummary = "વહેંચણી: " + parties;
+    } else {
+        var otherParty = safeGetValue(prefix + '-dyn-other-party');
+        var otherDet = safeGetValue(prefix + '-dyn-other-detail');
+        if (!otherParty) return { error: "કૃપા કરી ખાતેદાર/પક્ષકારનું નામ દાખલ કરો." };
+        dynData.Other_Detail = otherDet;
+        khatedarSummary = otherParty + (otherDet ? " (" + otherDet + ")" : "");
+    }
+
+    return { khatedarSummary: khatedarSummary, dynData: dynData };
+}
+
+function parseSurveyNumbersArray(rawText) {
+    if (!rawText) return [];
+    return rawText.split(',')
+        .map(function(s) { return toEnglishDigits(s.trim()); })
+        .filter(function(s) { return s !== ""; });
 }
 
 // =========================================================
@@ -285,19 +348,14 @@ function renderNoticeTypeFilters() {
     var cont = document.getElementById('notice-type-filters');
     if (!cont) return;
 
-    var baseList = noticesData;
-    if (currentVillageFilter !== 'all') {
-        baseList = noticesData.filter(function(n) {
-            return isSameVillage(n.Village_Name || n.village, currentVillageFilter);
-        });
-    }
+    var baseList = currentVillageFilter === 'all'
+        ? noticesData
+        : noticesData.filter(function(n) { return isSameVillage(n.Village_Name || n.village, currentVillageFilter); });
 
     var displayTypes = STANDARD_NOTICE_TYPES.slice();
     baseList.forEach(function(n) {
         var t = getNoticeType(n);
-        if (t && displayTypes.indexOf(t) === -1) {
-            displayTypes.push(t);
-        }
+        if (t && displayTypes.indexOf(t) === -1) displayTypes.push(t);
     });
 
     var counts = { all: baseList.length };
@@ -338,9 +396,7 @@ function switchNoticeType(tName, btnElem) {
 
 function updateStatusTabsUIAndCounts() {
     var baseList = noticesData.filter(function(item) {
-        if (currentVillageFilter !== 'all') {
-            if (!isSameVillage(item.Village_Name || item.village, currentVillageFilter)) return false;
-        }
+        if (currentVillageFilter !== 'all' && !isSameVillage(item.Village_Name || item.village, currentVillageFilter)) return false;
         if (currentTypeFilter !== 'all') {
             var nType = getNoticeType(item);
             if (!nType || (nType.toLowerCase() !== currentTypeFilter.toLowerCase() && !nType.includes(currentTypeFilter))) return false;
@@ -352,7 +408,6 @@ function updateStatusTabsUIAndCounts() {
     today.setHours(0, 0, 0, 0);
 
     var counts = { all: baseList.length, pending: 0, active: 0, ready: 0, completed: 0 };
-
     baseList.forEach(function(item) {
         var st = evaluateNoticeStatus(item, today);
         if (counts[st.state] !== undefined) counts[st.state]++;
@@ -384,6 +439,44 @@ function switchNoticeTabAndShow(tabKey) {
 // =========================================================
 // ૪. ફિલ્ટરિંગ અને કાર્ડ્સ રેન્ડરિંગ લોજિક
 // =========================================================
+function matchesBaseNoticeFilters(item, today) {
+    if (currentVillageFilter !== 'all' && !isSameVillage(item.Village_Name || item.village, currentVillageFilter)) {
+        return false;
+    }
+    if (currentTypeFilter !== 'all') {
+        var nType = getNoticeType(item);
+        var matchType = nType && (nType.toLowerCase() === currentTypeFilter.toLowerCase() ||
+                        nType.includes(currentTypeFilter) ||
+                        currentTypeFilter.includes(nType));
+        if (!matchType) return false;
+    }
+    if (currentNoticeTab !== 'all') {
+        var st = evaluateNoticeStatus(item, today);
+        if (st.state !== currentNoticeTab) return false;
+    }
+    var query = safeGetValue('notice-search-input').toLowerCase();
+    if (query) {
+        var mNo = String(item.Mutation_No || '');
+        var surveysStr = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(' ') : String(item.Survey_Numbers || '');
+        var mob10 = getNoticeMobile(item);
+
+        var match = mNo.includes(query) ||
+                    toGujaratiDigits(mNo).includes(query) ||
+                    surveysStr.includes(query) ||
+                    toGujaratiDigits(surveysStr).includes(query) ||
+                    (mob10 && (mob10.includes(query) || toGujaratiDigits(mob10).includes(query))) ||
+                    matchesSmartSearch(item.Khatedar_Name, query) ||
+                    matchesSmartSearch(item.Seller_Name, query) ||
+                    matchesSmartSearch(item.Buyer_Name, query) ||
+                    matchesSmartSearch(item.Bank_Name, query) ||
+                    matchesSmartSearch(item.Deceased_Name, query) ||
+                    matchesSmartSearch(item.Village_Name || item.village, query) ||
+                    matchesSmartSearch(getNoticeType(item), query);
+        if (!match) return false;
+    }
+    return true;
+}
+
 function applyNoticeFilters() {
     var query = safeGetValue('notice-search-input').toLowerCase();
     var clearBtn = document.getElementById('clear-notice-search');
@@ -393,48 +486,11 @@ function applyNoticeFilters() {
     today.setHours(0, 0, 0, 0);
 
     var filtered = noticesData.filter(function(item) {
-        if (currentVillageFilter !== 'all') {
-            if (!isSameVillage(item.Village_Name || item.village, currentVillageFilter)) return false;
-        }
-
-        if (currentTypeFilter !== 'all') {
-            var nType = getNoticeType(item);
-            var matchType = nType && (nType.toLowerCase() === currentTypeFilter.toLowerCase() ||
-                            nType.includes(currentTypeFilter) ||
-                            currentTypeFilter.includes(nType));
-            if (!matchType) return false;
-        }
-
-        if (currentNoticeTab !== 'all') {
-            var st = evaluateNoticeStatus(item, today);
-            if (st.state !== currentNoticeTab) return false;
-        }
-
-        if (query) {
-            var mNo = String(item.Mutation_No || '');
-            var surveysStr = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(' ') : String(item.Survey_Numbers || '');
-            var mob10 = getNoticeMobile(item);
-
-            var match = mNo.includes(query) ||
-                        toGujaratiDigits(mNo).includes(query) ||
-                        surveysStr.includes(query) ||
-                        toGujaratiDigits(surveysStr).includes(query) ||
-                        (mob10 && (mob10.includes(query) || toGujaratiDigits(mob10).includes(query))) ||
-                        matchesSmartSearch(item.Khatedar_Name, query) ||
-                        matchesSmartSearch(item.Seller_Name, query) ||
-                        matchesSmartSearch(item.Buyer_Name, query) ||
-                        matchesSmartSearch(item.Bank_Name, query) ||
-                        matchesSmartSearch(item.Deceased_Name, query) ||
-                        matchesSmartSearch(item.Village_Name || item.village, query) ||
-                        matchesSmartSearch(getNoticeType(item), query);
-            if (!match) return false;
-        }
-
-        return true;
+        return matchesBaseNoticeFilters(item, today);
     });
 
     renderNoticeList(filtered, today);
-    if (typeof render135dTableView === 'function') render135dTableView();
+    if (is135dTableMode) render135dTableView();
 }
 
 function filterNotices() { applyNoticeFilters(); }
@@ -464,7 +520,7 @@ function renderNoticeList(list, today) {
         return;
     }
 
-    var html = list.map(function(item) {
+    container.innerHTML = list.map(function(item) {
         var st = evaluateNoticeStatus(item, today);
         var stateClass = 'state-' + st.state;
         var badgeHtml = '';
@@ -485,13 +541,7 @@ function renderNoticeList(list, today) {
         var noticeTypeDisplay = getNoticeType(item) || '-';
         var mob10 = getNoticeMobile(item);
         var callBtnHtml = buildNoticeCallButtonHtml(mob10);
-
-        var surveysText = '';
-        if (Array.isArray(item.Survey_Numbers) && item.Survey_Numbers.length > 0) {
-            surveysText = item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
-        } else if (item.Survey_Numbers) {
-            surveysText = toGujaratiDigits(String(item.Survey_Numbers));
-        }
+        var surveysText = formatSurveysText(item, '');
 
         return `
             <div class="modern-notice-card ${stateClass}" onclick="openNoticeDetailModal('${item.id}')" style="cursor:pointer;">
@@ -539,12 +589,10 @@ function renderNoticeList(list, today) {
             </div>
         `;
     }).join('');
-
-    container.innerHTML = html;
 }
 
 // =========================================================
-// ૫. નવી નોટિસ ઉમેરવી (NEW NOTICE SAVE)
+// ૫. નવી નોટિસ & સુધારો (NEW & EDIT NOTICE)
 // =========================================================
 function openNewNoticeModal() {
     var todayStr = new Date().toISOString().split('T')[0];
@@ -564,7 +612,7 @@ function openNewNoticeModal() {
     var vSel = document.getElementById('notice-village');
     if (vSel && typeof activeSeja !== 'undefined' && activeSeja && activeSeja.villages) {
         vSel.innerHTML = activeSeja.villages.map(function(v) { return '<option value="' + v + '">' + v + '</option>'; }).join('');
-        if (currentVillageFilter !== 'all' && activeSeja.villages.some(function(v) { return isSameVillage(v, currentVillageFilter); })) {
+        if (currentVillageFilter !== 'all') {
             var matchedV = activeSeja.villages.find(function(v) { return isSameVillage(v, currentVillageFilter); });
             if (matchedV) vSel.value = matchedV;
         }
@@ -592,60 +640,8 @@ function saveNewNotice() {
         return;
     }
 
-    var surveyNumbers = [];
-    if (surveysRaw) {
-        surveyNumbers = surveysRaw.split(',').map(function(s) { return toEnglishDigits(s.trim()); }).filter(function(s) { return s !== ""; });
-    }
-
-    var khatedarSummary = "";
-    var dynData = {};
-
-    if (type === 'વારસાઈ') {
-        var decName = safeGetValue('new-dyn-deceased');
-        var hCount = safeGetValue('new-dyn-heirs-count');
-        if (!decName) { alert("કૃપા કરી મરનાર ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Deceased_Name = decName;
-        dynData.Heirs_Count = hCount ? parseInt(toEnglishDigits(hCount), 10) : 0;
-        khatedarSummary = "મરનાર: " + decName + (dynData.Heirs_Count ? " (કુલ વારસદાર: " + toGujaratiDigits(dynData.Heirs_Count) + ")" : "");
-    } else if (type === 'હયાતીમાં હક્ક દાખલ') {
-        var giver = safeGetValue('new-dyn-giver');
-        var tCount = safeGetValue('new-dyn-takers-count');
-        if (!giver) { alert("કૃપા કરી મૂળ ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Giver_Name = giver;
-        dynData.Takers_Count = tCount ? parseInt(toEnglishDigits(tCount), 10) : 0;
-        khatedarSummary = "હયાતી વારસાઈ: " + giver + (dynData.Takers_Count ? " (વારસદાર: " + toGujaratiDigits(dynData.Takers_Count) + ")" : "");
-    } else if (type === 'વેચાણ') {
-        var seller = safeGetValue('new-dyn-seller');
-        var buyer = safeGetValue('new-dyn-buyer');
-        if (!seller || !buyer) { alert("કૃપા કરી વેચનાર અને ખરીદનાર બંનેનાં નામ દાખલ કરો."); return; }
-        dynData.Seller_Name = seller;
-        dynData.Buyer_Name = buyer;
-        khatedarSummary = "વેચનાર: " + seller + " ➔ ખરીદનાર: " + buyer;
-    } else if (type === 'બોજો દાખલ') {
-        var borrower = safeGetValue('new-dyn-borrower');
-        var bank = safeGetValue('new-dyn-bank');
-        if (!borrower) { alert("કૃપા કરી ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Borrower_Name = borrower;
-        dynData.Bank_Name = bank;
-        khatedarSummary = "ખાતેદાર: " + borrower + (bank ? " [" + bank + "]" : "");
-    } else if (type === 'બોજો કમી') {
-        var borrowerRel = safeGetValue('new-dyn-borrower-rel');
-        var bankRel = safeGetValue('new-dyn-bank-rel');
-        if (!borrowerRel) { alert("કૃપા કરી ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Borrower_Name = borrowerRel;
-        dynData.Bank_Name = bankRel;
-        khatedarSummary = "બોજો કમી: " + borrowerRel + (bankRel ? " [" + bankRel + "]" : "");
-    } else if (type === 'વહેંચણી') {
-        var parties = safeGetValue('new-dyn-share-parties');
-        if (!parties) { alert("કૃપા કરી ખાતેદારોનાં નામ દાખલ કરો."); return; }
-        khatedarSummary = "વહેંચણી: " + parties;
-    } else {
-        var otherParty = safeGetValue('new-dyn-other-party');
-        var otherDet = safeGetValue('new-dyn-other-detail');
-        if (!otherParty) { alert("કૃપા કરી ખાતેદાર/પક્ષકારનું નામ દાખલ કરો."); return; }
-        dynData.Other_Detail = otherDet;
-        khatedarSummary = otherParty + (otherDet ? " (" + otherDet + ")" : "");
-    }
+    var dynRes = buildDynamicNoticePayload('new', type);
+    if (dynRes.error) { alert(dynRes.error); return; }
 
     var isDuplicate = noticesData.some(function(n) {
         return isSameVillage(n.Village_Name || n.village, village) &&
@@ -657,9 +653,6 @@ function saveNewNotice() {
         }
     }
 
-    var status = "બજાવવાની બાકી";
-    if (servedDate) status = "મુદતમાં";
-
     var btn = document.getElementById('btn-save-notice');
     if (btn) { btn.disabled = true; btn.innerText = "સેવ થાય છે..."; }
 
@@ -667,8 +660,8 @@ function saveNewNotice() {
         Mutation_No: mutationNo,
         Village_Name: village,
         Notice_Type: type,
-        Survey_Numbers: surveyNumbers,
-        Khatedar_Name: khatedarSummary,
+        Survey_Numbers: parseSurveyNumbersArray(surveysRaw),
+        Khatedar_Name: dynRes.khatedarSummary,
         Mobile_No: mobileNo,
         Generated_Date: genDate,
         Notice_Date: genDate,
@@ -676,11 +669,11 @@ function saveNewNotice() {
         Served_Date: servedDate,
         Submitted_Date: "",
         Remarks: remarks,
-        Current_Status: status,
+        Current_Status: servedDate ? "મુદતમાં" : "બજાવવાની બાકી",
         Seja_Name: (typeof activeSeja !== 'undefined' && activeSeja) ? activeSeja.sejaName : "",
         Created_By: (currentUser && currentUser.mobile) ? currentUser.mobile : "",
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, dynData);
+    }, dynRes.dynData);
 
     db.collection("Notices_135D").add(payload).then(function() {
         if (btn) { btn.disabled = false; btn.innerText = "સેવ કરો"; }
@@ -692,9 +685,6 @@ function saveNewNotice() {
     });
 }
 
-// =========================================================
-// ૬. નોટિસ સુધારવી (EDIT NOTICE SAVE)
-// =========================================================
 function openEditNoticeModal(id) {
     var item = noticesData.find(function(n) { return n.id === id; });
     if (!item) return;
@@ -703,16 +693,8 @@ function openEditNoticeModal(id) {
     safeSetValue('edit-notice-id', id);
     safeSetValue('edit-notice-mutation-no', item.Mutation_No);
     safeSetValue('edit-notice-type', getNoticeType(item) || 'વારસાઈ');
-
-    var sVal = '';
-    if (Array.isArray(item.Survey_Numbers)) {
-        sVal = item.Survey_Numbers.join(', ');
-    } else if (item.Survey_Numbers) {
-        sVal = String(item.Survey_Numbers);
-    }
-    safeSetValue('edit-notice-surveys', sVal);
+    safeSetValue('edit-notice-surveys', formatSurveysText(item, '').replace(/[૦-૯]/g, function(d) { return toEnglishDigits(d); }));
     safeSetValue('edit-notice-mobile', getNoticeMobile(item));
-
     safeSetValue('edit-notice-gen-date', formatForDateInput(getNoticeGenDate(item)));
     safeSetValue('edit-notice-received-date', formatForDateInput(getNoticeRecDate(item)));
     safeSetValue('edit-notice-served-date', formatForDateInput(getNoticeServedDate(item)));
@@ -759,9 +741,7 @@ function toggleSubmittedDateInput() {
     var grp = document.getElementById('grp-submitted-date');
     var subInput = document.getElementById('edit-notice-submitted-date');
 
-    if (grp) {
-        grp.style.display = (sVal === 'કચેરીએ જમા') ? 'block' : 'none';
-    }
+    if (grp) grp.style.display = (sVal === 'કચેરીએ જમા') ? 'block' : 'none';
     if (sVal === 'કચેરીએ જમા' && subInput && !subInput.value) {
         subInput.value = new Date().toISOString().split('T')[0];
     }
@@ -789,60 +769,8 @@ function submitNoticeUpdate() {
         return;
     }
 
-    var surveyNumbers = [];
-    if (surveysRaw) {
-        surveyNumbers = surveysRaw.split(',').map(function(s) { return toEnglishDigits(s.trim()); }).filter(function(s) { return s !== ""; });
-    }
-
-    var khatedarSummary = "";
-    var dynData = {};
-
-    if (type === 'વારસાઈ') {
-        var decName = safeGetValue('edit-dyn-deceased');
-        var hCount = safeGetValue('edit-dyn-heirs-count');
-        if (!decName) { alert("કૃપા કરી મરનાર ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Deceased_Name = decName;
-        dynData.Heirs_Count = hCount ? parseInt(toEnglishDigits(hCount), 10) : 0;
-        khatedarSummary = "મરનાર: " + decName + (dynData.Heirs_Count ? " (કુલ વારસદાર: " + toGujaratiDigits(dynData.Heirs_Count) + ")" : "");
-    } else if (type === 'હયાતીમાં હક્ક દાખલ') {
-        var giver = safeGetValue('edit-dyn-giver');
-        var tCount = safeGetValue('edit-dyn-takers-count');
-        if (!giver) { alert("કૃપા કરી મૂળ ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Giver_Name = giver;
-        dynData.Takers_Count = tCount ? parseInt(toEnglishDigits(tCount), 10) : 0;
-        khatedarSummary = "હયાતી વારસાઈ: " + giver + (dynData.Takers_Count ? " (વારસદાર: " + toGujaratiDigits(dynData.Takers_Count) + ")" : "");
-    } else if (type === 'વેચાણ') {
-        var seller = safeGetValue('edit-dyn-seller');
-        var buyer = safeGetValue('edit-dyn-buyer');
-        if (!seller || !buyer) { alert("કૃપા કરી વેચનાર અને ખરીદનાર બંનેનાં નામ દાખલ કરો."); return; }
-        dynData.Seller_Name = seller;
-        dynData.Buyer_Name = buyer;
-        khatedarSummary = "વેચનાર: " + seller + " ➔ ખરીદનાર: " + buyer;
-    } else if (type === 'બોજો દાખલ') {
-        var borrower = safeGetValue('edit-dyn-borrower');
-        var bank = safeGetValue('edit-dyn-bank');
-        if (!borrower) { alert("કૃપા કરી ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Borrower_Name = borrower;
-        dynData.Bank_Name = bank;
-        khatedarSummary = "ખાતેદાર: " + borrower + (bank ? " [" + bank + "]" : "");
-    } else if (type === 'બોજો કમી') {
-        var borrowerRel = safeGetValue('edit-dyn-borrower-rel');
-        var bankRel = safeGetValue('edit-dyn-bank-rel');
-        if (!borrowerRel) { alert("કૃપા કરી ખાતેદારનું નામ દાખલ કરો."); return; }
-        dynData.Borrower_Name = borrowerRel;
-        dynData.Bank_Name = bankRel;
-        khatedarSummary = "બોજો કમી: " + borrowerRel + (bankRel ? " [" + bankRel + "]" : "");
-    } else if (type === 'વહેંચણી') {
-        var parties = safeGetValue('edit-dyn-share-parties');
-        if (!parties) { alert("કૃપા કરી ખાતેદારોનાં નામ દાખલ કરો."); return; }
-        khatedarSummary = "વહેંચણી: " + parties;
-    } else {
-        var otherParty = safeGetValue('edit-dyn-other-party');
-        var otherDet = safeGetValue('edit-dyn-other-detail');
-        if (!otherParty) { alert("કૃપા કરી ખાતેદાર/પક્ષકારનું નામ દાખલ કરો."); return; }
-        dynData.Other_Detail = otherDet;
-        khatedarSummary = otherParty + (otherDet ? " (" + otherDet + ")" : "");
-    }
+    var dynRes = buildDynamicNoticePayload('edit', type);
+    if (dynRes.error) { alert(dynRes.error); return; }
 
     if (status === 'કચેરીએ જમા') {
         if (!subDate) subDate = new Date().toISOString().split('T')[0];
@@ -861,8 +789,8 @@ function submitNoticeUpdate() {
         Mutation_No: mutationNo,
         Village_Name: village,
         Notice_Type: type,
-        Survey_Numbers: surveyNumbers,
-        Khatedar_Name: khatedarSummary,
+        Survey_Numbers: parseSurveyNumbersArray(surveysRaw),
+        Khatedar_Name: dynRes.khatedarSummary,
         Mobile_No: mobileNo,
         Generated_Date: genDate,
         Notice_Date: genDate,
@@ -872,7 +800,7 @@ function submitNoticeUpdate() {
         Current_Status: status,
         Remarks: remarks,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, dynData);
+    }, dynRes.dynData);
 
     db.collection("Notices_135D").doc(currentEditingNoticeId).update(updatePayload).then(function() {
         if (btn) { btn.disabled = false; btn.innerText = "સુધારો સેવ કરો"; }
@@ -915,9 +843,8 @@ function deleteNoticeAction() {
     }
 }
 
-
 // =========================================================
-// ૭. નોટિસ ડિટેલ મોડલ & ઝડપી એક્શન્સ (CARD CLICK ACTION)
+// ૬. નોટિસ ડિટેલ મોડલ & ઝડપી એક્શન્સ
 // =========================================================
 function openNoticeDetailModal(id) {
     var item = noticesData.find(function(n) { return n.id === id; });
@@ -934,13 +861,7 @@ function openNoticeDetailModal(id) {
         dueDateText = formatDisplayDateGujarati(new Date(sDateObj.getTime() + (30 * 24 * 60 * 60 * 1000)));
     }
 
-    var surveysText = '-';
-    if (Array.isArray(item.Survey_Numbers) && item.Survey_Numbers.length > 0) {
-        surveysText = item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
-    } else if (item.Survey_Numbers) {
-        surveysText = toGujaratiDigits(String(item.Survey_Numbers));
-    }
-
+    var surveysText = formatSurveysText(item, '-');
     safeSetText('nd-title', 'નોંધ નં. ' + toGujaratiDigits(item.Mutation_No || '-'));
     safeSetText('nd-subtitle', 'મોજે: ' + (item.Village_Name || item.village || '-') + ' • ' + (getNoticeType(item) || 'નોંધ'));
 
@@ -1019,10 +940,8 @@ function quickMarkNoticeSubmitted(id) {
 }
 
 // =========================================================
-// ૮. ૧૩૫-ડી ટેબલ વ્યૂ, મહિના/તારીખ રેન્જ & EXCEL / PDF / A4 PRINT
+// ૭. ટેબલ વ્યૂ, મહિના/તારીખ રેન્જ & EXCEL / PDF / A4 PRINT
 // =========================================================
-var is135dTableMode = false;
-
 function toggle135dViewMode() {
     is135dTableMode = !is135dTableMode;
     var cardCont = document.getElementById('notice-list-container');
@@ -1065,9 +984,7 @@ function populate135dMonthDropdown() {
             var y = d.getFullYear();
             var m = d.getMonth();
             var key = y + '-' + ('0' + (m + 1)).slice(-2);
-            if (!monthMap[key]) {
-                monthMap[key] = gujMonths[m] + ' ' + toGujaratiDigits(y);
-            }
+            if (!monthMap[key]) monthMap[key] = gujMonths[m] + ' ' + toGujaratiDigits(y);
         }
     });
 
@@ -1078,11 +995,7 @@ function populate135dMonthDropdown() {
     });
     sel.innerHTML = html;
 
-    if (Array.from(sel.options).some(function(o) { return o.value === prevVal; })) {
-        sel.value = prevVal;
-    } else {
-        sel.value = 'all';
-    }
+    sel.value = Array.from(sel.options).some(function(o) { return o.value === prevVal; }) ? prevVal : 'all';
 }
 
 function onTable135dMonthChange(monthKey) {
@@ -1093,7 +1006,6 @@ function onTable135dMonthChange(monthKey) {
             var monthIdx = parseInt(parts[1], 10) - 1;
             var firstDay = new Date(year, monthIdx, 1);
             var lastDay = new Date(year, monthIdx + 1, 0);
-
             var fmt = function(dt) {
                 return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
             };
@@ -1112,7 +1024,6 @@ function reset135dTableDateFilters() {
 }
 
 function getFiltered135dTableRows() {
-    var query = safeGetValue('notice-search-input').toLowerCase();
     var monthVal = safeGetValue('table-135d-month') || 'all';
     var fromVal = safeGetValue('table-135d-from');
     var toVal = safeGetValue('table-135d-to');
@@ -1126,20 +1037,7 @@ function getFiltered135dTableRows() {
     today.setHours(0, 0, 0, 0);
 
     return noticesData.filter(function(item) {
-        if (currentVillageFilter !== 'all') {
-            if (!isSameVillage(item.Village_Name || item.village, currentVillageFilter)) return false;
-        }
-        if (currentTypeFilter !== 'all') {
-            var nType = getNoticeType(item);
-            var matchType = nType && (nType.toLowerCase() === currentTypeFilter.toLowerCase() ||
-                            nType.includes(currentTypeFilter) ||
-                            currentTypeFilter.includes(nType));
-            if (!matchType) return false;
-        }
-        if (currentNoticeTab !== 'all') {
-            var st = evaluateNoticeStatus(item, today);
-            if (st.state !== currentNoticeTab) return false;
-        }
+        if (!matchesBaseNoticeFilters(item, today)) return false;
 
         var effDate = getNoticeEffectiveDateObj(item);
         if (monthVal !== 'all') {
@@ -1152,27 +1050,6 @@ function getFiltered135dTableRows() {
             if (fromDate && effDate < fromDate) return false;
             if (toDate && effDate > toDate) return false;
         }
-
-        if (query) {
-            var mNo = String(item.Mutation_No || '');
-            var surveysStr = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(' ') : String(item.Survey_Numbers || '');
-            var mob10 = (typeof getNoticeMobile === 'function') ? getNoticeMobile(item) : '';
-
-            var match = mNo.includes(query) ||
-                        toGujaratiDigits(mNo).includes(query) ||
-                        surveysStr.includes(query) ||
-                        toGujaratiDigits(surveysStr).includes(query) ||
-                        (mob10 && (mob10.includes(query) || toGujaratiDigits(mob10).includes(query))) ||
-                        matchesSmartSearch(item.Khatedar_Name, query) ||
-                        matchesSmartSearch(item.Seller_Name, query) ||
-                        matchesSmartSearch(item.Buyer_Name, query) ||
-                        matchesSmartSearch(item.Bank_Name, query) ||
-                        matchesSmartSearch(item.Deceased_Name, query) ||
-                        matchesSmartSearch(item.Village_Name || item.village, query) ||
-                        matchesSmartSearch(getNoticeType(item), query);
-            if (!match) return false;
-        }
-
         return true;
     });
 }
@@ -1202,14 +1079,7 @@ function render135dTableView() {
     }
 
     tbody.innerHTML = rows.map(function(item, idx) {
-        var surveysText = '-';
-        if (Array.isArray(item.Survey_Numbers) && item.Survey_Numbers.length > 0) {
-            surveysText = item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
-        } else if (item.Survey_Numbers) {
-            surveysText = toGujaratiDigits(String(item.Survey_Numbers));
-        }
-
-        var mob10 = (typeof getNoticeMobile === 'function') ? getNoticeMobile(item) : '';
+        var mob10 = getNoticeMobile(item);
         var recOrGen = formatDisplayDateGujarati(getNoticeRecDate(item) || getNoticeGenDate(item));
         var servedDisp = formatDisplayDateGujarati(getNoticeServedDate(item));
         var statusDisp = get135dStatusLabelText(item, today);
@@ -1220,7 +1090,7 @@ function render135dTableView() {
                 <td>${item.Village_Name || item.village || '-'}</td>
                 <td style="text-align:center; font-weight:800; color:#0d47a1;">${toGujaratiDigits(item.Mutation_No || '-')}</td>
                 <td>${getNoticeType(item) || '-'}</td>
-                <td>${surveysText}</td>
+                <td>${formatSurveysText(item, '-')}</td>
                 <td style="font-weight:600;">${item.Khatedar_Name || '-'}</td>
                 <td style="text-align:center;">${mob10 ? toGujaratiDigits(mob10) : '-'}</td>
                 <td style="text-align:center;">${recOrGen}</td>
@@ -1264,7 +1134,7 @@ function export135dTableToExcel() {
 
     var tableRowsHtml = rows.map(function(item, idx) {
         var surveysText = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(', ') : (item.Survey_Numbers || '-');
-        var mob10 = (typeof getNoticeMobile === 'function') ? getNoticeMobile(item) : '';
+        var mob10 = getNoticeMobile(item);
         return `
             <tr>
                 <td>${idx + 1}</td>
@@ -1323,12 +1193,9 @@ function export135dTableToExcel() {
     showToast("Excel ફાઈલ ડાઉનલોડ થઈ ગઈ!");
 }
 
-function prepare135dTablePrintHeader() {
-    var rows = getFiltered135dTableRows();
-    var metaEl = document.getElementById('135d-table-print-meta');
-    if (metaEl) {
-        metaEl.innerHTML = '<span>' + get135dFilterPeriodLabel() + '</span><span>કુલ નોંધ: ' + toGujaratiDigits(rows.length) + '</span>';
-    }
+function cleanup135dPrintMode() {
+    document.body.classList.remove('printing-135d-table');
+    window.removeEventListener('afterprint', cleanup135dPrintMode);
 }
 
 function print135dTableA4() {
@@ -1337,14 +1204,19 @@ function print135dTableA4() {
         alert("પ્રિન્ટ કરવા માટે કોઈ નોંધ ઉપલબ્ધ નથી.");
         return;
     }
-    prepare135dTablePrintHeader();
+
+    var metaEl = document.getElementById('135d-table-print-meta');
+    if (metaEl) {
+        metaEl.innerHTML = '<span>' + get135dFilterPeriodLabel() + '</span><span>કુલ નોંધ: ' + toGujaratiDigits(rows.length) + '</span>';
+    }
+
     document.body.classList.add('printing-135d-table');
+    window.addEventListener('afterprint', cleanup135dPrintMode);
+
     setTimeout(function() {
         window.print();
-        setTimeout(function() {
-            document.body.classList.remove('printing-135d-table');
-        }, 500);
-    }, 200);
+        setTimeout(cleanup135dPrintMode, 800);
+    }, 150);
 }
 
 function export135dTableToPDF() {
