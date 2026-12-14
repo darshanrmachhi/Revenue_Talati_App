@@ -1323,15 +1323,26 @@ async function export135dTableToPDF() {
 
     showToast("PDF તૈયાર થઈ રહી છે...", "info");
 
-    var prevHeaderDisplay = headerEl ? headerEl.style.display : '';
-    var prevOverflow = scrollWrap ? scrollWrap.style.overflowX : '';
-    var prevMinWidth = tableEl.style.minWidth;
+    var prevStyles = {
+        headerDisplay: headerEl ? headerEl.style.display : '',
+        overflowX: scrollWrap ? scrollWrap.style.overflowX : '',
+        minWidth: tableEl.style.minWidth,
+        width: tableEl.style.width,
+        tableLayout: tableEl.style.tableLayout,
+        wordBreak: tableEl.style.wordBreak,
+        fontSize: tableEl.style.fontSize
+    };
 
     try {
         apply135dPrintHeaderContent(rows.length);
         if (headerEl) headerEl.style.display = 'block';
         if (scrollWrap) scrollWrap.style.overflowX = 'visible';
-        tableEl.style.minWidth = '100%';
+
+        tableEl.style.minWidth = '0';
+        tableEl.style.width = '100%';
+        tableEl.style.tableLayout = 'fixed';
+        tableEl.style.wordBreak = 'break-word';
+        tableEl.style.fontSize = '9.5px';
 
         var canvas = await html2canvas(sheetEl, {
             scale: 2,
@@ -1339,7 +1350,6 @@ async function export135dTableToPDF() {
             backgroundColor: '#ffffff'
         });
 
-        var imgData = canvas.toDataURL('image/png');
         var jsPDF = window.jspdf.jsPDF;
         var pdf = new jsPDF('p', 'mm', 'a4');
 
@@ -1347,22 +1357,34 @@ async function export135dTableToPDF() {
         var pageHeight = pdf.internal.pageSize.getHeight();
         var margin = 10;
         var usableWidth = pageWidth - (margin * 2);
-        var imgHeight = (canvas.height * usableWidth) / canvas.width;
         var usableHeight = pageHeight - (margin * 2);
+        var imgHeight = (canvas.height * usableWidth) / canvas.width;
 
         if (imgHeight <= usableHeight) {
-            pdf.addImage(imgData, 'PNG', margin, margin, usableWidth, imgHeight);
+            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, imgHeight);
         } else {
-            var heightLeft = imgHeight;
-            var position = margin;
-            pdf.addImage(imgData, 'PNG', margin, position, usableWidth, imgHeight);
-            heightLeft -= usableHeight;
+            var pxPerMm = canvas.width / usableWidth;
+            var sliceHeightPx = Math.floor(usableHeight * pxPerMm);
+            var yOffsetPx = 0;
+            var isFirstPage = true;
 
-            while (heightLeft > 0) {
-                position = heightLeft - imgHeight + margin;
-                pdf.addPage();
-                pdf.addImage(imgData, 'PNG', margin, position, usableWidth, imgHeight);
-                heightLeft -= usableHeight;
+            while (yOffsetPx < canvas.height) {
+                var currentSlicePx = Math.min(sliceHeightPx, canvas.height - yOffsetPx);
+                var pageCanvas = document.createElement('canvas');
+                pageCanvas.width = canvas.width;
+                pageCanvas.height = currentSlicePx;
+
+                var ctx = pageCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+                ctx.drawImage(canvas, 0, yOffsetPx, canvas.width, currentSlicePx, 0, 0, canvas.width, currentSlicePx);
+
+                var sliceHeightMm = currentSlicePx / pxPerMm;
+                if (!isFirstPage) pdf.addPage();
+                pdf.addImage(pageCanvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, sliceHeightMm);
+
+                yOffsetPx += currentSlicePx;
+                isFirstPage = false;
             }
         }
 
@@ -1372,8 +1394,12 @@ async function export135dTableToPDF() {
         console.warn("Direct PDF fallback to print:", err);
         print135dTableA4();
     } finally {
-        if (headerEl) headerEl.style.display = prevHeaderDisplay;
-        if (scrollWrap) scrollWrap.style.overflowX = prevOverflow;
-        tableEl.style.minWidth = prevMinWidth;
+        if (headerEl) headerEl.style.display = prevStyles.headerDisplay;
+        if (scrollWrap) scrollWrap.style.overflowX = prevStyles.overflowX;
+        tableEl.style.minWidth = prevStyles.minWidth;
+        tableEl.style.width = prevStyles.width;
+        tableEl.style.tableLayout = prevStyles.tableLayout;
+        tableEl.style.wordBreak = prevStyles.wordBreak;
+        tableEl.style.fontSize = prevStyles.fontSize;
     }
 }
