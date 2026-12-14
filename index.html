@@ -946,6 +946,11 @@
             <div id="notice-dynamic-fields-new" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:10px;">
                 <!-- Type-Specific Dynamic Fields Will Render Here -->
             </div>
+            <div class="form-group" style="margin-top: 10px;">
+                <label class="form-label"><i class="bi bi-telephone-fill"></i> ખાતેદાર / પક્ષકારનો મોબાઈલ નંબર (Optional):</label>
+                <input type="tel" class="form-control" id="notice-mobile" placeholder="૧૦ આંકડાનો મોબાઈલ નં." maxlength="15" oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')">
+            </div>
+            
 
             <div style="display: flex; gap: 10px; margin-top: 10px;">
                 <div class="form-group" style="flex: 1;">
@@ -1018,6 +1023,10 @@
             <!-- ડાયનેમિક પક્ષકારોનું કન્ટેનર -->
             <div id="notice-dynamic-fields-edit" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-top:10px;">
                 <!-- Type-Specific Dynamic Fields Will Render Here -->
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+                <label class="form-label"><i class="bi bi-telephone-fill"></i> ખાતેદાર / પક્ષકારનો મોબાઈલ નંબર (Optional):</label>
+                <input type="tel" class="form-control" id="edit-notice-mobile" placeholder="૧૦ આંકડાનો મોબાઈલ નં." maxlength="15" oninput="this.value = toEnglishDigits(this.value).replace(/[^0-9]/g, '')">
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 10px;">

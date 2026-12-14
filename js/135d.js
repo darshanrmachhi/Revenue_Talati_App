@@ -15,12 +15,12 @@ var STANDARD_NOTICE_TYPES = [
 ];
 
 // =========================================================
-// ૧. હેલ્પર ફંક્શન્સ (નોટિસ ડેટા રીડર્સ & સ્ટેટસ કેલ્ક્યુલેટર)
+// ૧. હેલ્પર ફંક્શન્સ (નોટિસ ડેટા રીડર્સ, મોબાઈલ & સ્ટેટસ કેલ્ક્યુલેટર)
 // =========================================================
 function getNoticeType(item) {
     if (!item || typeof item !== 'object') return '';
-    var directVal = item.Notice_Type || item.notice_type || item.NoticeType || 
-                    item.type || item.Type || item.Notice_type || 
+    var directVal = item.Notice_Type || item.notice_type || item.NoticeType ||
+                    item.type || item.Type || item.Notice_type ||
                     item.Prakar || item.prakar || item.Subject || item.Notice_Subject;
     if (directVal && String(directVal).trim() !== '' && String(directVal).trim() !== '-') {
         return String(directVal).trim();
@@ -62,6 +62,23 @@ function getNoticeServedDate(item) {
 function getNoticeSubDate(item) {
     if (!item) return '';
     return item.Submitted_Date || item.SubmittedDate || item.submitted_date || '';
+}
+
+function getNoticeMobile(item) {
+    if (!item || typeof item !== 'object') return '';
+    var raw = item.Mobile_No || item.Khatedar_Mobile || item.mobile || item.Mobile || '';
+    var clean = toEnglishDigits(String(raw)).replace(/[^0-9]/g, '');
+    return clean.length >= 10 ? clean.slice(-10) : '';
+}
+
+function buildNoticeCallButtonHtml(mobile10) {
+    if (!mobile10 || mobile10.length !== 10) return '';
+    return `
+        <a href="tel:${mobile10}" onclick="event.stopPropagation();" title="ખાતેદારને કોલ કરો (${toGujaratiDigits(mobile10)})"
+           style="background:#dcfce7; color:#15803d; border:1px solid #86efac; width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <i class="bi bi-telephone-fill" style="font-size:14px;"></i>
+        </a>
+    `;
 }
 
 function evaluateNoticeStatus(item, todayDate) {
@@ -169,7 +186,7 @@ function handleNoticeTypeChange(prefix, initialData) {
                 <input type="text" class="form-control" id="${prefix}-dyn-share-parties" placeholder="દા.ત. રમેશભાઈ અને સુરેશભાઈ વિગેરે" value="${data.Khatedar_Name || ''}">
             </div>
         `;
-    } else { // અન્ય
+    } else {
         html = `
             <div class="form-group" style="margin-bottom:8px;">
                 <label class="form-label" style="font-weight:700; color:#0d47a1;">ખાતેદાર / પક્ષકારનું નામ:</label>
@@ -185,7 +202,6 @@ function handleNoticeTypeChange(prefix, initialData) {
     container.innerHTML = html;
 }
 
-// બજાવ્યા તારીખ પરથી લાઈવ ૩૦ દિવસ મુદત ગણતરી બતાવતું હેલ્પર
 function updateNoticeDueDatePreview(prefix) {
     var sInput = document.getElementById(prefix === 'new' ? 'notice-served-date' : 'edit-notice-served-date');
     var pDiv = document.getElementById(prefix === 'new' ? 'notice-due-preview-new' : 'notice-due-preview-edit');
@@ -197,13 +213,12 @@ function updateNoticeDueDatePreview(prefix) {
         return;
     }
 
-    var sDate = new Date(sVal);
-    if (isNaN(sDate.getTime())) {
+    var sDate = parseUniversalDate(sVal);
+    if (!sDate || isNaN(sDate.getTime())) {
         pDiv.style.display = 'none';
         return;
     }
 
-    // +૩૦ દિવસ ગણતરી
     var dueDate = new Date(sDate.getTime() + (30 * 24 * 60 * 60 * 1000));
     pDiv.innerHTML = `<i class="bi bi-calendar-check-fill"></i> કાનૂની ૩૦ દિવસ પૂર્ણ તારીખ: ${formatDisplayDateGujarati(dueDate)}`;
     pDiv.style.display = 'block';
@@ -260,7 +275,7 @@ function switchNoticeVillage(vName, btnElem) {
     currentVillageFilter = vName;
     document.querySelectorAll('.village-filter-btn').forEach(function(b) { b.classList.remove('active'); });
     if (btnElem) btnElem.classList.add('active');
-    
+
     renderNoticeTypeFilters();
     updateStatusTabsUIAndCounts();
     applyNoticeFilters();
@@ -316,7 +331,7 @@ function switchNoticeType(tName, btnElem) {
     currentTypeFilter = tName;
     document.querySelectorAll('.type-filter-btn').forEach(function(b) { b.classList.remove('active'); });
     if (btnElem) btnElem.classList.add('active');
-    
+
     updateStatusTabsUIAndCounts();
     applyNoticeFilters();
 }
@@ -367,7 +382,7 @@ function switchNoticeTabAndShow(tabKey) {
 }
 
 // =========================================================
-// ૪. ફિલ્ટરિંગ અને કાર્ડ્સ રેન્ડરિંગ લોજિક (WITH SURVEY NUMBERS & DEEP SEARCH)
+// ૪. ફિલ્ટરિંગ અને કાર્ડ્સ રેન્ડરિંગ લોજિક
 // =========================================================
 function applyNoticeFilters() {
     var query = safeGetValue('notice-search-input').toLowerCase();
@@ -384,8 +399,8 @@ function applyNoticeFilters() {
 
         if (currentTypeFilter !== 'all') {
             var nType = getNoticeType(item);
-            var matchType = nType && (nType.toLowerCase() === currentTypeFilter.toLowerCase() || 
-                            nType.includes(currentTypeFilter) || 
+            var matchType = nType && (nType.toLowerCase() === currentTypeFilter.toLowerCase() ||
+                            nType.includes(currentTypeFilter) ||
                             currentTypeFilter.includes(nType));
             if (!matchType) return false;
         }
@@ -398,17 +413,19 @@ function applyNoticeFilters() {
         if (query) {
             var mNo = String(item.Mutation_No || '');
             var surveysStr = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(' ') : String(item.Survey_Numbers || '');
-            
-            var match = mNo.includes(query) || 
+            var mob10 = getNoticeMobile(item);
+
+            var match = mNo.includes(query) ||
                         toGujaratiDigits(mNo).includes(query) ||
                         surveysStr.includes(query) ||
                         toGujaratiDigits(surveysStr).includes(query) ||
-                        matchesSmartSearch(item.Khatedar_Name, query) || 
-                        matchesSmartSearch(item.Seller_Name, query) || 
-                        matchesSmartSearch(item.Buyer_Name, query) || 
-                        matchesSmartSearch(item.Bank_Name, query) || 
-                        matchesSmartSearch(item.Deceased_Name, query) || 
-                        matchesSmartSearch(item.Village_Name || item.village, query) || 
+                        (mob10 && (mob10.includes(query) || toGujaratiDigits(mob10).includes(query))) ||
+                        matchesSmartSearch(item.Khatedar_Name, query) ||
+                        matchesSmartSearch(item.Seller_Name, query) ||
+                        matchesSmartSearch(item.Buyer_Name, query) ||
+                        matchesSmartSearch(item.Bank_Name, query) ||
+                        matchesSmartSearch(item.Deceased_Name, query) ||
+                        matchesSmartSearch(item.Village_Name || item.village, query) ||
                         matchesSmartSearch(getNoticeType(item), query);
             if (!match) return false;
         }
@@ -465,8 +482,9 @@ function renderNoticeList(list, today) {
         var genDateDisplay = formatDisplayDateGujarati(getNoticeGenDate(item));
         var recDateDisplay = formatDisplayDateGujarati(getNoticeRecDate(item));
         var noticeTypeDisplay = getNoticeType(item) || '-';
+        var mob10 = getNoticeMobile(item);
+        var callBtnHtml = buildNoticeCallButtonHtml(mob10);
 
-        // સર્વે નંબરોનું ડિસ્પ્લે
         var surveysText = '';
         if (Array.isArray(item.Survey_Numbers) && item.Survey_Numbers.length > 0) {
             surveysText = item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
@@ -490,6 +508,11 @@ function renderNoticeList(list, today) {
                         ${item.Khatedar_Name || '-'}
                     </div>
 
+                    ${mob10 ? `
+                    <div style="font-size:11.5px; color:#15803d; margin-bottom:4px; font-weight:700;">
+                        <i class="bi bi-telephone-fill"></i> મોબાઈલ: ${toGujaratiDigits(mob10)}
+                    </div>` : ''}
+
                     ${surveysText ? `
                     <div style="font-size:11.5px; color:#0369a1; margin-bottom:4px; font-weight:600;">
                         <i class="bi bi-geo"></i> સર્વે નં: <b>${surveysText}</b>
@@ -506,7 +529,8 @@ function renderNoticeList(list, today) {
                     <div>${badgeHtml}</div>
                 </div>
 
-                <div style="margin-left:12px; align-self:center;">
+                <div class="no-print" style="margin-left:10px; align-self:center; display:flex; flex-direction:column; gap:8px;">
+                    ${callBtnHtml}
                     <button class="btn-icon-circle" onclick="openEditNoticeModal('${item.id}')" title="સુધારો કરો" style="background:#f1f5f9; border:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#1e3a8a; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
                         <i class="bi bi-pencil-fill" style="font-size:13px;"></i>
                     </button>
@@ -523,9 +547,10 @@ function renderNoticeList(list, today) {
 // =========================================================
 function openNewNoticeModal() {
     var todayStr = new Date().toISOString().split('T')[0];
-    
+
     safeSetValue('notice-mutation-no', '');
     safeSetValue('notice-surveys', '');
+    safeSetValue('notice-mobile', '');
     safeSetValue('notice-type', 'વારસાઈ');
     safeSetValue('notice-gen-date', todayStr);
     safeSetValue('notice-received-date', todayStr);
@@ -553,6 +578,7 @@ function saveNewNotice() {
     var village = safeGetValue('notice-village');
     var type = safeGetValue('notice-type');
     var surveysRaw = safeGetValue('notice-surveys');
+    var mobileNo = toEnglishDigits(safeGetValue('notice-mobile')).replace(/[^0-9]/g, '');
     var genDate = safeGetValue('notice-gen-date');
     var recDate = safeGetValue('notice-received-date');
     var servedDate = safeGetValue('notice-served-date');
@@ -560,14 +586,16 @@ function saveNewNotice() {
 
     if (!mutationNo) { alert("કૃપા કરી નોંધ નંબર દાખલ કરો."); return; }
     if (!village) { alert("કૃપા કરી ગામ પસંદ કરો."); return; }
+    if (mobileNo && mobileNo.length !== 10) {
+        alert("કૃપા કરી ૧૦ આંકડાનો સાચો મોબાઈલ નંબર દાખલ કરો અથવા ખાલી રાખો.");
+        return;
+    }
 
-    // સર્વે નંબરોનું એરેમાં રૂપાંતર
     var surveyNumbers = [];
     if (surveysRaw) {
         surveyNumbers = surveysRaw.split(',').map(function(s) { return toEnglishDigits(s.trim()); }).filter(function(s) { return s !== ""; });
     }
 
-    // નોંધ પ્રકાર મુજબ પક્ષકારો અને સમરી નામ નિર્માણ
     var khatedarSummary = "";
     var dynData = {};
 
@@ -618,9 +646,8 @@ function saveNewNotice() {
         khatedarSummary = otherParty + (otherDet ? " (" + otherDet + ")" : "");
     }
 
-    // ડુપ્લિકેટ ચકાસણી
     var isDuplicate = noticesData.some(function(n) {
-        return isSameVillage(n.Village_Name || n.village, village) && 
+        return isSameVillage(n.Village_Name || n.village, village) &&
                String(n.Mutation_No || '').trim() === String(mutationNo).trim();
     });
     if (isDuplicate) {
@@ -641,6 +668,7 @@ function saveNewNotice() {
         Notice_Type: type,
         Survey_Numbers: surveyNumbers,
         Khatedar_Name: khatedarSummary,
+        Mobile_No: mobileNo,
         Generated_Date: genDate,
         Notice_Date: genDate,
         Received_Date: recDate,
@@ -675,7 +703,6 @@ function openEditNoticeModal(id) {
     safeSetValue('edit-notice-mutation-no', item.Mutation_No);
     safeSetValue('edit-notice-type', getNoticeType(item) || 'વારસાઈ');
 
-    // સર્વે નંબરો પોપ્યુલેટ કરવા
     var sVal = '';
     if (Array.isArray(item.Survey_Numbers)) {
         sVal = item.Survey_Numbers.join(', ');
@@ -683,6 +710,7 @@ function openEditNoticeModal(id) {
         sVal = String(item.Survey_Numbers);
     }
     safeSetValue('edit-notice-surveys', sVal);
+    safeSetValue('edit-notice-mobile', getNoticeMobile(item));
 
     safeSetValue('edit-notice-gen-date', formatForDateInput(getNoticeGenDate(item)));
     safeSetValue('edit-notice-received-date', formatForDateInput(getNoticeRecDate(item)));
@@ -695,7 +723,7 @@ function openEditNoticeModal(id) {
         var opts = activeSeja.villages.slice();
         var curVill = item.Village_Name || item.village || '';
         var matchedOpt = opts.find(function(v) { return isSameVillage(v, curVill); });
-        
+
         if (matchedOpt) {
             vSel.innerHTML = opts.map(function(v) { return '<option value="' + v + '">' + v + '</option>'; }).join('');
             vSel.value = matchedOpt;
@@ -729,7 +757,7 @@ function toggleSubmittedDateInput() {
     var sVal = safeGetValue('edit-notice-status');
     var grp = document.getElementById('grp-submitted-date');
     var subInput = document.getElementById('edit-notice-submitted-date');
-    
+
     if (grp) {
         grp.style.display = (sVal === 'કચેરીએ જમા') ? 'block' : 'none';
     }
@@ -745,6 +773,7 @@ function submitNoticeUpdate() {
     var village = safeGetValue('edit-notice-village');
     var type = safeGetValue('edit-notice-type');
     var surveysRaw = safeGetValue('edit-notice-surveys');
+    var mobileNo = toEnglishDigits(safeGetValue('edit-notice-mobile')).replace(/[^0-9]/g, '');
     var genDate = safeGetValue('edit-notice-gen-date');
     var recDate = safeGetValue('edit-notice-received-date');
     var servedDate = safeGetValue('edit-notice-served-date');
@@ -754,6 +783,10 @@ function submitNoticeUpdate() {
 
     if (!mutationNo) { alert("કૃપા કરી નોંધ નંબર દાખલ કરો."); return; }
     if (!village) { alert("કૃપા કરી ગામ પસંદ કરો."); return; }
+    if (mobileNo && mobileNo.length !== 10) {
+        alert("કૃપા કરી ૧૦ આંકડાનો સાચો મોબાઈલ નંબર દાખલ કરો અથવા ખાલી રાખો.");
+        return;
+    }
 
     var surveyNumbers = [];
     if (surveysRaw) {
@@ -829,6 +862,7 @@ function submitNoticeUpdate() {
         Notice_Type: type,
         Survey_Numbers: surveyNumbers,
         Khatedar_Name: khatedarSummary,
+        Mobile_No: mobileNo,
         Generated_Date: genDate,
         Notice_Date: genDate,
         Received_Date: recDate,
@@ -856,8 +890,8 @@ function deleteNoticeAction() {
         db.collection("Notices_135D").doc(currentEditingNoticeId).delete().then(function() {
             document.getElementById('modal-edit-notice').style.display = 'none';
             showToast("નોટિસ રદ થઈ ગઈ!");
-        }).catch(function(err) { 
-            alert("ડિલીટ એરર: " + err.message); 
+        }).catch(function(err) {
+            alert("ડિલીટ એરર: " + err.message);
         });
     };
 
@@ -870,8 +904,8 @@ function deleteNoticeAction() {
             confirmButtonColor: '#ef4444',
             confirmButtonText: 'હા, રદ કરો',
             cancelButtonText: 'ના'
-        }).then(function(result) { 
-            if (result.isConfirmed) proceedDelete(); 
+        }).then(function(result) {
+            if (result.isConfirmed) proceedDelete();
         });
     } else {
         if (confirm("શું તમે આ ૧૩૫-ડી નોટિસ ખરેખર રદ કરવા માંગો છો?")) {
