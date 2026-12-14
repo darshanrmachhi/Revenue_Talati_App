@@ -434,6 +434,7 @@ function applyNoticeFilters() {
     });
 
     renderNoticeList(filtered, today);
+    if (typeof render135dTableView === 'function') render135dTableView();
 }
 
 function filterNotices() { applyNoticeFilters(); }
@@ -1015,4 +1016,343 @@ function quickMarkNoticeSubmitted(id) {
     }).catch(function(err) {
         alert("અપડેટ એરર: " + err.message);
     });
+}
+
+// =========================================================
+// ૮. ૧૩૫-ડી ટેબલ વ્યૂ, મહિના/તારીખ રેન્જ & EXCEL / PDF / A4 PRINT
+// =========================================================
+var is135dTableMode = false;
+
+function toggle135dViewMode() {
+    is135dTableMode = !is135dTableMode;
+    var cardCont = document.getElementById('notice-list-container');
+    var tableCont = document.getElementById('notice-table-view-container');
+    var btn = document.getElementById('btn-toggle-135d-view');
+
+    if (is135dTableMode) {
+        if (cardCont) cardCont.style.display = 'none';
+        if (tableCont) tableCont.style.display = 'block';
+        if (btn) btn.innerHTML = '<i class="bi bi-card-list"></i> કાર્ડ વ્યૂ';
+        populate135dMonthDropdown();
+        render135dTableView();
+    } else {
+        if (cardCont) cardCont.style.display = 'flex';
+        if (tableCont) tableCont.style.display = 'none';
+        if (btn) btn.innerHTML = '<i class="bi bi-table"></i> ટેબલ વ્યૂ';
+    }
+}
+
+function getNoticeEffectiveDateObj(item) {
+    var rawDate = getNoticeRecDate(item) || getNoticeGenDate(item) || getNoticeServedDate(item);
+    var d = rawDate ? parseUniversalDate(rawDate) : null;
+    if (!d && item && item.createdAt && typeof item.createdAt.toDate === 'function') {
+        d = item.createdAt.toDate();
+    }
+    return (d && !isNaN(d.getTime())) ? d : null;
+}
+
+function populate135dMonthDropdown() {
+    var sel = document.getElementById('table-135d-month');
+    if (!sel) return;
+
+    var prevVal = sel.value || 'all';
+    var monthMap = {};
+    var gujMonths = ['જાન્યુઆરી', 'ફેબ્રુઆરી', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઓગસ્ટ', 'સપ્ટેમ્બર', 'ઓક્ટોબર', 'નવેમ્બર', 'ડિસેમ્બર'];
+
+    noticesData.forEach(function(item) {
+        var d = getNoticeEffectiveDateObj(item);
+        if (d) {
+            var y = d.getFullYear();
+            var m = d.getMonth();
+            var key = y + '-' + ('0' + (m + 1)).slice(-2);
+            if (!monthMap[key]) {
+                monthMap[key] = gujMonths[m] + ' ' + toGujaratiDigits(y);
+            }
+        }
+    });
+
+    var sortedKeys = Object.keys(monthMap).sort().reverse();
+    var html = '<option value="all">બધા મહિના</option>';
+    sortedKeys.forEach(function(k) {
+        html += '<option value="' + k + '">' + monthMap[k] + '</option>';
+    });
+    sel.innerHTML = html;
+
+    if (Array.from(sel.options).some(function(o) { return o.value === prevVal; })) {
+        sel.value = prevVal;
+    } else {
+        sel.value = 'all';
+    }
+}
+
+function onTable135dMonthChange(monthKey) {
+    if (monthKey && monthKey !== 'all') {
+        var parts = monthKey.split('-');
+        if (parts.length === 2) {
+            var year = parseInt(parts[0], 10);
+            var monthIdx = parseInt(parts[1], 10) - 1;
+            var firstDay = new Date(year, monthIdx, 1);
+            var lastDay = new Date(year, monthIdx + 1, 0);
+
+            var fmt = function(dt) {
+                return dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+            };
+            safeSetValue('table-135d-from', fmt(firstDay));
+            safeSetValue('table-135d-to', fmt(lastDay));
+        }
+    }
+    render135dTableView();
+}
+
+function reset135dTableDateFilters() {
+    safeSetValue('table-135d-month', 'all');
+    safeSetValue('table-135d-from', '');
+    safeSetValue('table-135d-to', '');
+    render135dTableView();
+}
+
+function getFiltered135dTableRows() {
+    var query = safeGetValue('notice-search-input').toLowerCase();
+    var monthVal = safeGetValue('table-135d-month') || 'all';
+    var fromVal = safeGetValue('table-135d-from');
+    var toVal = safeGetValue('table-135d-to');
+
+    var fromDate = fromVal ? parseUniversalDate(fromVal) : null;
+    var toDate = toVal ? parseUniversalDate(toVal) : null;
+    if (fromDate) fromDate.setHours(0, 0, 0, 0);
+    if (toDate) toDate.setHours(23, 59, 59, 999);
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return noticesData.filter(function(item) {
+        if (currentVillageFilter !== 'all') {
+            if (!isSameVillage(item.Village_Name || item.village, currentVillageFilter)) return false;
+        }
+        if (currentTypeFilter !== 'all') {
+            var nType = getNoticeType(item);
+            var matchType = nType && (nType.toLowerCase() === currentTypeFilter.toLowerCase() ||
+                            nType.includes(currentTypeFilter) ||
+                            currentTypeFilter.includes(nType));
+            if (!matchType) return false;
+        }
+        if (currentNoticeTab !== 'all') {
+            var st = evaluateNoticeStatus(item, today);
+            if (st.state !== currentNoticeTab) return false;
+        }
+
+        var effDate = getNoticeEffectiveDateObj(item);
+        if (monthVal !== 'all') {
+            if (!effDate) return false;
+            var itemKey = effDate.getFullYear() + '-' + ('0' + (effDate.getMonth() + 1)).slice(-2);
+            if (itemKey !== monthVal) return false;
+        }
+        if (fromDate || toDate) {
+            if (!effDate) return false;
+            if (fromDate && effDate < fromDate) return false;
+            if (toDate && effDate > toDate) return false;
+        }
+
+        if (query) {
+            var mNo = String(item.Mutation_No || '');
+            var surveysStr = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(' ') : String(item.Survey_Numbers || '');
+            var mob10 = (typeof getNoticeMobile === 'function') ? getNoticeMobile(item) : '';
+
+            var match = mNo.includes(query) ||
+                        toGujaratiDigits(mNo).includes(query) ||
+                        surveysStr.includes(query) ||
+                        toGujaratiDigits(surveysStr).includes(query) ||
+                        (mob10 && (mob10.includes(query) || toGujaratiDigits(mob10).includes(query))) ||
+                        matchesSmartSearch(item.Khatedar_Name, query) ||
+                        matchesSmartSearch(item.Seller_Name, query) ||
+                        matchesSmartSearch(item.Buyer_Name, query) ||
+                        matchesSmartSearch(item.Bank_Name, query) ||
+                        matchesSmartSearch(item.Deceased_Name, query) ||
+                        matchesSmartSearch(item.Village_Name || item.village, query) ||
+                        matchesSmartSearch(getNoticeType(item), query);
+            if (!match) return false;
+        }
+
+        return true;
+    });
+}
+
+function get135dStatusLabelText(item, today) {
+    var st = evaluateNoticeStatus(item, today);
+    if (st.state === 'completed') return 'જમા (' + formatDisplayDateGujarati(st.subD) + ')';
+    if (st.state === 'ready') return '૩૦ દિવસ પૂર્ણ (' + toGujaratiDigits(st.diffDays) + 'દિ.)';
+    if (st.state === 'active') return 'મુદતમાં (' + toGujaratiDigits(Math.max(0, 30 - (st.diffDays || 0))) + 'દિ. બાકી)';
+    return 'બજાવણી બાકી';
+}
+
+function render135dTableView() {
+    populate135dMonthDropdown();
+    var tbody = document.getElementById('table-135d-tbody');
+    if (!tbody) return;
+
+    var rows = getFiltered135dTableRows();
+    safeSetText('table-135d-count-badge', 'કુલ નોંધ: ' + toGujaratiDigits(rows.length));
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:24px; color:#64748b;">પસંદ કરેલા મહિના / તારીખ રેન્જ મુજબ કોઈ નોંધ મળી નથી.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = rows.map(function(item, idx) {
+        var surveysText = '-';
+        if (Array.isArray(item.Survey_Numbers) && item.Survey_Numbers.length > 0) {
+            surveysText = item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
+        } else if (item.Survey_Numbers) {
+            surveysText = toGujaratiDigits(String(item.Survey_Numbers));
+        }
+
+        var mob10 = (typeof getNoticeMobile === 'function') ? getNoticeMobile(item) : '';
+        var recOrGen = formatDisplayDateGujarati(getNoticeRecDate(item) || getNoticeGenDate(item));
+        var servedDisp = formatDisplayDateGujarati(getNoticeServedDate(item));
+        var statusDisp = get135dStatusLabelText(item, today);
+
+        return `
+            <tr onclick="openNoticeDetailModal('${item.id}')" style="cursor:pointer;">
+                <td style="text-align:center; font-weight:700;">${toGujaratiDigits(idx + 1)}</td>
+                <td>${item.Village_Name || item.village || '-'}</td>
+                <td style="text-align:center; font-weight:800; color:#0d47a1;">${toGujaratiDigits(item.Mutation_No || '-')}</td>
+                <td>${getNoticeType(item) || '-'}</td>
+                <td>${surveysText}</td>
+                <td style="font-weight:600;">${item.Khatedar_Name || '-'}</td>
+                <td style="text-align:center;">${mob10 ? toGujaratiDigits(mob10) : '-'}</td>
+                <td style="text-align:center;">${recOrGen}</td>
+                <td style="text-align:center;">${servedDisp}</td>
+                <td style="font-weight:700;">${statusDisp}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function get135dFilterPeriodLabel() {
+    var mVal = safeGetValue('table-135d-month');
+    var fVal = safeGetValue('table-135d-from');
+    var tVal = safeGetValue('table-135d-to');
+    var sejaTitle = (typeof activeSeja !== 'undefined' && activeSeja && activeSeja.sejaName) ? activeSeja.sejaName + ' સેજો' : 'લુણાવાડા';
+
+    var periodPart = 'સમગ્ર રેકોર્ડ';
+    if (fVal || tVal) {
+        periodPart = 'તા. ' + (fVal ? formatDisplayDateGujarati(fVal) : '-') + ' થી ' + (tVal ? formatDisplayDateGujarati(tVal) : '-');
+    } else if (mVal && mVal !== 'all') {
+        periodPart = 'મહિનો: ' + toGujaratiDigits(mVal);
+    }
+
+    var vilPart = (currentVillageFilter && currentVillageFilter !== 'all') ? ' | ગામ: ' + currentVillageFilter : '';
+    return sejaTitle + ' | ' + periodPart + vilPart;
+}
+
+function export135dTableToExcel() {
+    var rows = getFiltered135dTableRows();
+    if (rows.length === 0) {
+        alert("એક્સપોર્ટ કરવા માટે કોઈ નોંધ ઉપલબ્ધ નથી.");
+        return;
+    }
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    var escapeHtml = function(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+
+    var tableRowsHtml = rows.map(function(item, idx) {
+        var surveysText = Array.isArray(item.Survey_Numbers) ? item.Survey_Numbers.join(', ') : (item.Survey_Numbers || '-');
+        var mob10 = (typeof getNoticeMobile === 'function') ? getNoticeMobile(item) : '';
+        return `
+            <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(item.Village_Name || item.village || '-')}</td>
+                <td>${escapeHtml(item.Mutation_No || '-')}</td>
+                <td>${escapeHtml(getNoticeType(item) || '-')}</td>
+                <td>${escapeHtml(surveysText)}</td>
+                <td>${escapeHtml(item.Khatedar_Name || '-')}</td>
+                <td>${escapeHtml(mob10 || '-')}</td>
+                <td>${escapeHtml(getNoticeGenDate(item) || '-')}</td>
+                <td>${escapeHtml(getNoticeRecDate(item) || '-')}</td>
+                <td>${escapeHtml(getNoticeServedDate(item) || '-')}</td>
+                <td>${escapeHtml(get135dStatusLabelText(item, today))}</td>
+                <td>${escapeHtml(item.Remarks || '')}</td>
+            </tr>
+        `;
+    }).join('');
+
+    var excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+            <h3>૧૩૫-ડી નોટિસ પત્રક (${escapeHtml(get135dFilterPeriodLabel())})</h3>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Village</th>
+                        <th>Mutation No</th>
+                        <th>Notice Type</th>
+                        <th>Survey Numbers</th>
+                        <th>Khatedar / Parties</th>
+                        <th>Mobile No</th>
+                        <th>Notice Date</th>
+                        <th>Received Date</th>
+                        <th>Served Date</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>${tableRowsHtml}</tbody>
+            </table>
+        </body>
+        </html>
+    `;
+
+    var blob = new Blob(['\ufeff', excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '135D_Notices_' + new Date().toISOString().slice(0, 10) + '.xls';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Excel ફાઈલ ડાઉનલોડ થઈ ગઈ!");
+}
+
+function prepare135dTablePrintHeader() {
+    var rows = getFiltered135dTableRows();
+    var metaEl = document.getElementById('135d-table-print-meta');
+    if (metaEl) {
+        metaEl.innerHTML = '<span>' + get135dFilterPeriodLabel() + '</span><span>કુલ નોંધ: ' + toGujaratiDigits(rows.length) + '</span>';
+    }
+}
+
+function print135dTableA4() {
+    var rows = getFiltered135dTableRows();
+    if (rows.length === 0) {
+        alert("પ્રિન્ટ કરવા માટે કોઈ નોંધ ઉપલબ્ધ નથી.");
+        return;
+    }
+    prepare135dTablePrintHeader();
+    document.body.classList.add('printing-135d-table');
+    setTimeout(function() {
+        window.print();
+        setTimeout(function() {
+            document.body.classList.remove('printing-135d-table');
+        }, 500);
+    }, 200);
+}
+
+function export135dTableToPDF() {
+    var rows = getFiltered135dTableRows();
+    if (rows.length === 0) {
+        alert("PDF કરવા માટે કોઈ નોંધ ઉપલબ્ધ નથી.");
+        return;
+    }
+    showToast("પ્રિન્ટ ડાયલોગમાં 'Save as PDF' પસંદ કરો.", "info");
+    print135dTableA4();
 }
