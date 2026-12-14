@@ -1324,7 +1324,6 @@ async function export135dTableToPDF() {
     try {
         var info = get135dAppliedFiltersSummary();
 
-        // ૧. મોબાઈલ viewport થી સ્વતંત્ર, પૂર્ણ A4 પહોળાઈનું સ્વચ્છ કન્ટેનર બનાવો
         tempHost = document.createElement('div');
         tempHost.id = 'pdf-135d-offscreen-host';
         tempHost.style.position = 'fixed';
@@ -1333,7 +1332,7 @@ async function export135dTableToPDF() {
         tempHost.style.width = '794px';
         tempHost.style.background = '#ffffff';
         tempHost.style.color = '#000000';
-        tempHost.style.padding = '16px';
+        tempHost.style.padding = '12px';
         tempHost.style.boxSizing = 'border-box';
         tempHost.style.zIndex = '-1';
         tempHost.style.overflow = 'visible';
@@ -1362,7 +1361,7 @@ async function export135dTableToPDF() {
         });
 
         tempHost.innerHTML = `
-            <div class="pdf-135d-top-meta" style="border-bottom:1.5px solid #000000; padding-bottom:6px; margin-bottom:10px;">
+            <div class="pdf-135d-top-meta" style="border-bottom:1.5px solid #000000; padding-bottom:6px; margin-bottom:8px;">
                 <div style="text-align:center; font-weight:800; font-size:15.5px; color:#000000;">
                     ${info.mainTitle} - ${info.sejaLine}
                 </div>
@@ -1378,29 +1377,14 @@ async function export135dTableToPDF() {
         tempHost.appendChild(clonedTable);
         document.body.appendChild(tempHost);
 
-        // Fonts તૈયાર થાય તેની રાહ જુઓ
         if (document.fonts && document.fonts.ready) {
             await document.fonts.ready;
         }
 
-        // ૨. દરેક row ની top/bottom boundary નોંધીને page breaks સાચા રાખો
-        var hostRect = tempHost.getBoundingClientRect();
-        var rowBoundaries = [0, tempHost.scrollHeight];
-        var trList = clonedTable.querySelectorAll('tr');
-        var breakPointsSet = new Set([0, tempHost.scrollHeight]);
-
-        trList.forEach(function(tr) {
-            var r = tr.getBoundingClientRect();
-            var topY = Math.max(0, Math.round(r.top - hostRect.top));
-            var botY = Math.max(topY, Math.round(r.bottom - hostRect.top));
-            breakPointsSet.add(topY);
-            breakPointsSet.add(botY);
-        });
-
-        var sortedBounds = Array.from(breakPointsSet).sort(function(a, b) { return a - b; });
-        rowBoundaries = sortedBounds;
-
         var scale = 2;
+        var hostRect = tempHost.getBoundingClientRect();
+        var trList = clonedTable.querySelectorAll('tr');
+
         var canvas = await html2canvas(tempHost, {
             scale: scale,
             useCORS: true,
@@ -1419,48 +1403,54 @@ async function export135dTableToPDF() {
         var usableWidth = pageWidth - (margin * 2);
         var usableHeight = pageHeight - (margin * 2);
         var pxPerMm = canvas.width / usableWidth;
-        var maxSliceHeightCssPx = usableHeight / (pxPerMm / scale);
+        var maxPageCanvasHeightPx = Math.floor(usableHeight * pxPerMm);
 
-        // ૩. Row boundary મુજબ page split કરો જેથી કોઈ row વચ્ચેથી ન કપાય
+        // Canvas coordinates માં દરેક row ની top/bottom boundaries મેળવો
+        var boundsSet = new Set([0, canvas.height]);
+        trList.forEach(function(tr) {
+            var r = tr.getBoundingClientRect();
+            var topCanvas = Math.max(0, Math.round((r.top - hostRect.top) * scale));
+            var botCanvas = Math.min(canvas.height, Math.max(topCanvas, Math.round((r.bottom - hostRect.top) * scale)));
+            boundsSet.add(topCanvas);
+            boundsSet.add(botCanvas);
+        });
+
+        var bounds = Array.from(boundsSet).sort(function(a, b) { return a - b; });
         var pageSlices = [];
-        var currentStart = 0;
+        var startY = 0;
 
-        for (var i = 1; i < rowBoundaries.length; i++) {
-            var candidateEnd = rowBoundaries[i];
-            if (candidateEnd - currentStart > maxSliceHeightCssPx) {
-                var prevBound = rowBoundaries[i - 1];
-                if (prevBound > currentStart) {
-                    pageSlices.push([currentStart, prevBound]);
-                    currentStart = prevBound;
+        for (var i = 1; i < bounds.length; i++) {
+            var endY = bounds[i];
+            if (endY - startY > maxPageCanvasHeightPx) {
+                var prevY = bounds[i - 1];
+                if (prevY > startY) {
+                    pageSlices.push([startY, prevY]);
+                    startY = prevY;
                 } else {
-                    pageSlices.push([currentStart, candidateEnd]);
-                    currentStart = candidateEnd;
+                    pageSlices.push([startY, endY]);
+                    startY = endY;
                 }
             }
         }
-        if (currentStart < tempHost.scrollHeight) {
-            pageSlices.push([currentStart, tempHost.scrollHeight]);
+        if (startY < canvas.height) {
+            pageSlices.push([startY, canvas.height]);
         }
 
-        pageSlices.forEach(function(sliceRange, idx) {
-            var yStartCanvas = Math.max(0, Math.floor(sliceRange[0] * scale));
-            var yEndCanvas = Math.min(canvas.height, Math.ceil(sliceRange[1] * scale));
-            var sliceHeightCanvas = Math.max(1, yEndCanvas - yStartCanvas);
+        pageSlices.forEach(function(range, idx) {
+            var y0 = Math.max(0, Math.floor(range[0]));
+            var y1 = Math.min(canvas.height, Math.ceil(range[1]));
+            var sliceH = Math.max(1, y1 - y0);
 
             var pageCanvas = document.createElement('canvas');
             pageCanvas.width = canvas.width;
-            pageCanvas.height = sliceHeightCanvas;
+            pageCanvas.height = sliceH;
 
             var ctx = pageCanvas.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-            ctx.drawImage(
-                canvas,
-                0, yStartCanvas, canvas.width, sliceHeightCanvas,
-                0, 0, canvas.width, sliceHeightCanvas
-            );
+            ctx.drawImage(canvas, 0, y0, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
 
-            var sliceHeightMm = sliceHeightCanvas / pxPerMm;
+            var sliceHeightMm = sliceH / pxPerMm;
             if (idx > 0) pdf.addPage();
             pdf.addImage(pageCanvas.toDataURL('image/png'), 'PNG', margin, margin, usableWidth, sliceHeightMm);
         });
