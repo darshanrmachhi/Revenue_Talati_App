@@ -493,7 +493,7 @@ function renderNoticeList(list, today) {
         }
 
         return `
-            <div class="modern-notice-card ${stateClass}">
+            <div class="modern-notice-card ${stateClass}" onclick="openNoticeDetailModal('${item.id}')" style="cursor:pointer;">
                 <div style="flex: 1; min-width: 0;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                         <span style="font-size:15px; font-weight:800; color:#0d47a1;">
@@ -529,7 +529,7 @@ function renderNoticeList(list, today) {
                     <div>${badgeHtml}</div>
                 </div>
 
-                <div class="no-print" style="margin-left:10px; align-self:center; display:flex; flex-direction:column; gap:8px;">
+                <div class="no-print" onclick="event.stopPropagation();" style="margin-left:10px; align-self:center; display:flex; flex-direction:column; gap:8px;">
                     ${callBtnHtml}
                     <button class="btn-icon-circle" onclick="openEditNoticeModal('${item.id}')" title="સુધારો કરો" style="background:#f1f5f9; border:none; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#1e3a8a; box-shadow:0 1px 3px rgba(0,0,0,0.06);">
                         <i class="bi bi-pencil-fill" style="font-size:13px;"></i>
@@ -912,4 +912,107 @@ function deleteNoticeAction() {
             proceedDelete();
         }
     }
+}
+
+
+// =========================================================
+// ૭. નોટિસ ડિટેલ મોડલ & ઝડપી એક્શન્સ (CARD CLICK ACTION)
+// =========================================================
+function openNoticeDetailModal(id) {
+    var item = noticesData.find(function(n) { return n.id === id; });
+    if (!item) return;
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var st = evaluateNoticeStatus(item, today);
+    var mob10 = getNoticeMobile(item);
+    var servD = getNoticeServedDate(item);
+    var sDateObj = servD ? parseUniversalDate(servD) : null;
+    var dueDateText = '-';
+    if (sDateObj && !isNaN(sDateObj.getTime())) {
+        dueDateText = formatDisplayDateGujarati(new Date(sDateObj.getTime() + (30 * 24 * 60 * 60 * 1000)));
+    }
+
+    var surveysText = '-';
+    if (Array.isArray(item.Survey_Numbers) && item.Survey_Numbers.length > 0) {
+        surveysText = item.Survey_Numbers.map(function(s) { return toGujaratiDigits(s); }).join(', ');
+    } else if (item.Survey_Numbers) {
+        surveysText = toGujaratiDigits(String(item.Survey_Numbers));
+    }
+
+    safeSetText('nd-title', 'નોંધ નં. ' + toGujaratiDigits(item.Mutation_No || '-'));
+    safeSetText('nd-subtitle', 'મોજે: ' + (item.Village_Name || item.village || '-') + ' • ' + (getNoticeType(item) || 'નોંધ'));
+
+    var rowsHtml = `
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <div><span style="color:#64748b; font-weight:600;">પક્ષકાર / ખાતેદાર:</span> <b style="color:#0f172a;">${item.Khatedar_Name || '-'}</b></div>
+            <div><span style="color:#64748b; font-weight:600;">સર્વે / બ્લોક નં.:</span> <b>${surveysText}</b></div>
+            <div><span style="color:#64748b; font-weight:600;">મોબાઈલ નંબર:</span> ${mob10 ? '<b style="color:#15803d;">' + toGujaratiDigits(mob10) + '</b>' : '<span style="color:#94a3b8;">નોંધાયેલ નથી</span>'}</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:4px; border-top:1px dashed #cbd5e1;">
+                <div><span style="color:#64748b; font-size:12px;">નોટિસ તારીખ:</span><br><b>${formatDisplayDateGujarati(getNoticeGenDate(item))}</b></div>
+                <div><span style="color:#64748b; font-size:12px;">મળ્યા તારીખ:</span><br><b>${formatDisplayDateGujarati(getNoticeRecDate(item))}</b></div>
+                <div><span style="color:#64748b; font-size:12px;">બજાવ્યા તારીખ:</span><br><b>${formatDisplayDateGujarati(servD)}</b></div>
+                <div><span style="color:#64748b; font-size:12px;">૩૦ દિવસ પૂર્ણ:</span><br><b>${dueDateText}</b></div>
+            </div>
+            ${st.isSubmitted ? `<div style="padding-top:4px; border-top:1px dashed #cbd5e1;"><span style="color:#047857; font-weight:700;">કચેરીએ જમા તારીખ:</span> <b>${formatDisplayDateGujarati(st.subD)}</b></div>` : ''}
+            ${item.Remarks ? `<div style="padding-top:4px; border-top:1px dashed #cbd5e1;"><span style="color:#64748b; font-weight:600;">શેરો:</span> ${item.Remarks}</div>` : ''}
+        </div>
+    `;
+    safeSetHTML('nd-body', rowsHtml);
+
+    var quickStatusBtnHtml = '';
+    if (st.state === 'pending') {
+        quickStatusBtnHtml = `<button type="button" class="btn btn-primary" style="background:#d97706;" onclick="quickMarkNoticeServed('${item.id}')"><i class="bi bi-check2-circle"></i> આજની તારીખે બજાવી ગણો (મુદતમાં)</button>`;
+    } else if (!st.isSubmitted) {
+        quickStatusBtnHtml = `<button type="button" class="btn btn-success" style="padding:10px 14px; font-size:13px;" onclick="quickMarkNoticeSubmitted('${item.id}')"><i class="bi bi-archive-fill"></i> ઈ-ધરામાં જમા / પ્રમાણિત કરો</button>`;
+    }
+
+    var callActionHtml = mob10
+        ? `<a href="tel:${mob10}" class="btn btn-secondary" style="background:#dcfce7; color:#15803d; text-decoration:none;"><i class="bi bi-telephone-fill"></i> ખાતેદારને કોલ કરો (${toGujaratiDigits(mob10)})</a>`
+        : '';
+
+    var actionsHtml = `
+        <div style="display:grid; grid-template-columns:${mob10 ? '1fr 1fr' : '1fr'}; gap:8px;">
+            ${callActionHtml}
+            <button type="button" class="btn btn-primary" onclick="closeNoticeDetailModal(); openEditNoticeModal('${item.id}');"><i class="bi bi-pencil-square"></i> વિગત સુધારો</button>
+        </div>
+        ${quickStatusBtnHtml}
+    `;
+    safeSetHTML('nd-actions', actionsHtml);
+
+    var modal = document.getElementById('modal-notice-detail');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeNoticeDetailModal() {
+    var modal = document.getElementById('modal-notice-detail');
+    if (modal) modal.style.display = 'none';
+}
+
+function quickMarkNoticeServed(id) {
+    var todayStr = new Date().toISOString().split('T')[0];
+    db.collection("Notices_135D").doc(id).update({
+        Served_Date: todayStr,
+        Current_Status: 'મુદતમાં',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function() {
+        closeNoticeDetailModal();
+        showToast("નોટિસ બજાવી ગણી 'મુદતમાં' મૂકી દીધી!");
+    }).catch(function(err) {
+        alert("અપડેટ એરર: " + err.message);
+    });
+}
+
+function quickMarkNoticeSubmitted(id) {
+    var todayStr = new Date().toISOString().split('T')[0];
+    db.collection("Notices_135D").doc(id).update({
+        Submitted_Date: todayStr,
+        Current_Status: 'કચેરીએ જમા',
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function() {
+        closeNoticeDetailModal();
+        showToast("નોટિસ 'કચેરીએ જમા' તરીકે નોંધાઈ ગઈ!");
+    }).catch(function(err) {
+        alert("અપડેટ એરર: " + err.message);
+    });
 }
